@@ -1,4 +1,4 @@
-# BROCÉLIANDE — code complet (V3.22.0)
+# BROCÉLIANDE — code complet (V3.26.0)
 
 > À réinjecter en début de conversation avant chaque nouvelle demande.
 > Contient l'intégralité du code des fichiers suivis. `cles.js` est volontairement **exclu** (clés privées, jamais partagé).
@@ -99,6 +99,25 @@
 - Dossard : « BROCÉLIANDE » toujours sur une ligne (nowrap + app.js > ajusterDossard réduit la taille si le mot déborde ; relancé après chargement des polices et redimensionnement).
 - Préface, 7e étape « Repérage » : lien → https://maps.app.goo.gl/z5VJ2sSdPPpp2JuVA?g_st=aw (config.js > programmeLieu.lien).
 
+## 4 nonies. V3.23.0
+
+- Appli installée : nom « M&L » (index.html : apple-mobile-web-app-title et application-name, modifiés par Lorenzo en V3.22.1). manifest.webmanifest (name / short_name) non suivi dans ce code complet.
+- Zone d’accès coureurs : « Saisissez le code secret. » / « Inserite il codice segreto. » / « Ingresen el código secreto. » ; champ « Sésame… » / « Sesamo… » / « Sésamo… » ; message d’erreur sans mention du faire-part.
+- Bouton « Entrer sur le parcours » : libellé centré ; mis en lumière (rose + halo, même rendu que les formulaires) dès qu’un code est saisi, même erroné (app.js > gate, style.css V3.23.0).
+
+## 4 decies. V3.24.0
+
+- Mobile (≤ 820 px), liste des étapes du Parcours : badge « Nouveau » décalé vers la gauche (right 2,05 rem ≤ 600 px ; 2,35 rem ≤ 820 px) et réserve de texte élargie (padding-right 6,6 rem) : il ne chevauche plus la coche de l’étape sélectionnée, quelle que soit l’étape et la langue.
+
+## 4 undecies. V3.25.0
+
+- Mobile (≤ 820 px), liste des étapes : la réserve pour le badge « Nouveau » ne s’applique plus qu’au titre (.cp-title padding-right 5,2 rem / 4,9 rem ≤ 600 px) ; la ligne d’infos (.cp-meta : cp · lieu · km · D+) reprend toute la largeur, en nowrap, ajustée sur une ligne par app.js > ajusterLignes (plancher 9 px ; au-delà, retour entre deux mots).
+
+## 4 duodecies. V3.26.0
+
+- D+ (sections et liste des étapes) : même taille que le reste de la ligne. Cause : le Studio typographique redimensionnait le span .dplus seul (son parent div .stage-cp n'étant pas dans sa liste) ; correctif app.js > appliquerTypographieStudio (comparaison avec la taille réelle du parent) + style.css `.dplus{font-size:inherit!important}`.
+- Retour à la ligne : le D+ est un bloc insécable (« 2 758m D+ » entier) et le « · » reste collé au texte précédent (séparateur `\u00A0· `) : en cas de besoin, tout le dénivelé passe sur la ligne suivante.
+
 ## 5. Points ouverts
 - Onglet Corrections_traduction : vérifier qu’aucune ligne ne remplace « Alloggi » / « Stazione di rifornimento » par une autre forme (les corrections s’appliquent après le dictionnaire).
 
@@ -125,8 +144,8 @@
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="BROCÉLIANDE">
-  <meta name="application-name" content="BROCÉLIANDE">
+  <meta name="apple-mobile-web-app-title" content="M&amp;L">
+  <meta name="application-name" content="M&amp;L">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -136,7 +155,7 @@
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://script.googleusercontent.com">
   <link rel="dns-prefetch" href="https://unpkg.com">
-  <link rel="stylesheet" href="style.css?v=3.22.0">
+  <link rel="stylesheet" href="style.css?v=3.26.0">
 
   <!-- V3.11.0 — couverture responsive, Studio et entrée cinématique -->
   <style id="cover-v350">
@@ -465,8 +484,8 @@
       <div class="gate-badge">UTMB WEDDING SERIES</div>
       <div class="lang lang-gate" data-lang-switch></div>
       <h2 data-i18n="gate_titre">Zone d'accès coureurs</h2>
-      <p data-i18n="gate_texte">Saisissez le code figurant sur votre faire-part.</p>
-      <input id="gateInput" type="password" data-i18n-ph="gate_ph" placeholder="Code d'accès" aria-label="Code" required>
+      <p data-i18n="gate_texte">Saisissez le code secret.</p>
+      <input id="gateInput" type="password" data-i18n-ph="gate_ph" placeholder="Sésame…" aria-label="Code" required>
       <button type="submit" class="btn btn-gold" data-i18n="gate_btn">Entrer sur le parcours</button>
       <p id="gateError" class="gate-error" aria-live="polite"></p>
     </form>
@@ -678,12 +697,12 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="cles.js?v=3.22.0"></script>
-  <script src="config.js?v=3.22.0"></script>
-  <script src="i18n.js?v=3.22.0"></script>
-  <script src="prologue.js?v=3.22.0"></script>
-  <script src="cover.js?v=3.22.0"></script>
-  <script src="app.js?v=3.22.0"></script>
+  <script src="cles.js?v=3.26.0"></script>
+  <script src="config.js?v=3.26.0"></script>
+  <script src="i18n.js?v=3.26.0"></script>
+  <script src="prologue.js?v=3.26.0"></script>
+  <script src="cover.js?v=3.26.0"></script>
+  <script src="app.js?v=3.26.0"></script>
 </body>
 </html>
 ~~~~
@@ -2683,6 +2702,51 @@ body.book-closed #navLinks,body.book-opening #navLinks,body.prologue-ouvert #nav
 .programme-lieu-btn:focus-visible{outline:2px solid #d7aa5b;outline-offset:2px}
 .programme-lieu-btn .pl-ico{font-size:1rem;line-height:1}
 @media (max-width:600px){.programme-lieu-btn{font-size:.82rem;padding:.5rem .9rem}}
+/* =====================================================================
+   V3.23.0
+   ===================================================================== */
+/* Zone d'accès coureurs : libellé centré dans la pastille ; mise en lumière dès qu'un code est saisi
+   (même rendu que les boutons d'envoi des formulaires). */
+.gate-card .btn-gold[type=submit]{position:relative;justify-content:center;text-align:center;
+  opacity:.78;filter:saturate(.55);transition:opacity .25s,filter .25s,background .25s,box-shadow .25s,transform .2s}
+.gate-card .btn-gold[type=submit].pret{opacity:1;filter:none;color:#fff;background:linear-gradient(135deg,#de7b88,#b54a62);
+  box-shadow:0 12px 26px -10px rgba(181,74,98,.85)}
+.gate-card .btn-gold[type=submit].pret:hover{background:linear-gradient(135deg,#e88a96,#a63f57)}
+.gate-card .btn-gold[type=submit].pret::after{content:"";position:absolute;inset:-3px;border-radius:inherit;pointer-events:none;
+  border:2px solid rgba(222,123,136,.75);animation:btn-pret 1.8s ease-out infinite}
+/* =====================================================================
+   V3.24.0
+   ===================================================================== */
+/* Mobile — liste des étapes : le badge « Nouveau » est décalé vers la gauche pour ne jamais
+   chevaucher la coche de l'étape sélectionnée (toutes étapes, toutes langues). */
+@media (max-width:820px){
+  .parcours-book .cp.is-new{padding-right:6.6rem!important}
+  .parcours-book .cp .badge-coin{right:2.35rem!important}
+}
+@media (max-width:600px){
+  .parcours-book .cp .badge-coin{right:2.05rem!important}
+}
+/* =====================================================================
+   V3.25.0
+   ===================================================================== */
+/* Mobile — liste des étapes : la réserve pour le badge « Nouveau » ne concerne plus que la ligne
+   du titre ; la ligne d'infos (cp · lieu · km · D+) récupère toute la largeur et tient sur une ligne
+   (taille ajustée par app.js > ajusterLignes, plancher 9 px ; au-delà, retour entre deux mots). */
+@media (max-width:820px){
+  .parcours-book .cp.is-new{padding-right:.48rem!important}
+  .parcours-book .cp.is-new .cp-title{padding-right:5.2rem}
+  .parcours-book .cp .cp-meta{white-space:nowrap}
+  .parcours-book .cp .cp-meta.fit-retour{white-space:normal}
+}
+@media (max-width:600px){
+  .parcours-book .cp.is-new .cp-title{padding-right:4.9rem}
+}
+/* =====================================================================
+   V3.26.0
+   ===================================================================== */
+/* D+ : même taille que le reste de la ligne (aucune taille propre, y compris réglages Studio
+   ou ajustement « une ligne ») ; s'il faut passer à la ligne, tout le dénivelé passe dessous. */
+.dplus{font-size:inherit!important;white-space:nowrap}
 ~~~~
 
 ### `config.js`
@@ -2695,7 +2759,7 @@ body.book-closed #navLinks,body.book-opening #navLinks,body.prologue-ouvert #nav
    V3.14.0 : accueil, inscription et chrono sont pilotés par coverAnchors.
    ========================================================= */
 window.UTMB_CONFIG = {
-  version: "3.22.0",
+  version: "3.26.0",
 
   /* Secours local haute qualité : conservé pour compatibilité avec l’ancien hero masqué. */
   heroFallback: "assets/images/hero-couple-original.jpg",
@@ -2894,8 +2958,8 @@ window.UTMB_I18N = {
       { titre: "Samedi soir : L’apéro, le dîner et la FIESTA", description: "Les choses sérieuses commencent. Au programme : des bulles, un bon repas et une piste de danse ouverte jusqu’au bout de la nuit." },
       { titre: "Dimanche midi : Le Brunch de récupération", description: "Parce qu’on ne se quitte pas comme ça, on remet le couvert au domaine ! Venez en mode décontracté (lunettes noires fortement tolérées) pour débriefer la soirée et reprendre des forces." }
     ],
-    gate_titre: "Zone d'accès coureurs", gate_texte: "Saisissez le code figurant sur votre faire-part.",
-    gate_ph: "Code d'accès", gate_btn: "Entrer sur le parcours", gate_err: "Code incorrect — vérifiez votre faire-part.",
+    gate_titre: "Zone d'accès coureurs", gate_texte: "Saisissez le code secret.",
+    gate_ph: "Sésame…", gate_btn: "Entrer sur le parcours", gate_err: "Code incorrect — réessayez.",
     jours: "jours", heures: "heures", min: "min", sec: "sec",
     chargement: "Chargement du parcours…",
     imagerie: "Imagerie © Esri",
@@ -2948,8 +3012,8 @@ installer: "📲 Installer l'appli", installer_court: "Installer l'appli", insta
       { titre: "Sabato sera: Aperitivo, cena e FIESTA", description: "Adesso si fa sul serio. In programma: bollicine, una buona cena e una pista da ballo aperta fino a notte fonda." },
       { titre: "Domenica a pranzo: Il brunch di recupero", description: "Perché non ci si saluta così in fretta, torniamo a tavola alla tenuta! Venite comodi (occhiali scuri decisamente ammessi) per commentare la serata e recuperare le forze." }
     ],
-    gate_titre: "Area riservata ai corridori", gate_texte: "Inserite il codice indicato sulla partecipazione.",
-    gate_ph: "Codice di accesso", gate_btn: "Entra nel percorso", gate_err: "Codice errato — controllate la partecipazione.",
+    gate_titre: "Area riservata ai corridori", gate_texte: "Inserite il codice segreto.",
+    gate_ph: "Sesamo…", gate_btn: "Entra nel percorso", gate_err: "Codice errato — riprovate.",
     jours: "giorni", heures: "ore", min: "min", sec: "sec",
     chargement: "Caricamento del percorso…",
     imagerie: "Immagini © Esri",
@@ -3002,8 +3066,8 @@ installer: "📲 Installa l'app", installer_court: "Installa l'app", installe: "
       { titre: "Sábado por la noche: Aperitivo, cena y FIESTA", description: "Ahora empieza lo bueno. En el programa: espumante, una buena cena y una pista de baile abierta hasta que salga el sol." },
       { titre: "Domingo al mediodía: El brunch de recuperación", description: "Como no vamos a despedirnos tan rápido, ¡volvemos a poner la mesa en el fundo! Vengan cómodos (los lentes oscuros están más que permitidos) para comentar la noche y recuperar fuerzas." }
     ],
-    gate_titre: "Zona de acceso de corredores", gate_texte: "Ingresen el código que aparece en la invitación.",
-    gate_ph: "Código de acceso", gate_btn: "Entrar al recorrido", gate_err: "Código incorrecto — revisen la invitación.",
+    gate_titre: "Zona de acceso de corredores", gate_texte: "Ingresen el código secreto.",
+    gate_ph: "Sésamo…", gate_btn: "Entrar al recorrido", gate_err: "Código incorrecto — inténtenlo de nuevo.",
     jours: "días", heures: "horas", min: "min", sec: "seg",
     chargement: "Cargando el recorrido…",
     imagerie: "Imágenes © Esri",
@@ -4039,6 +4103,11 @@ window.UTMB_SHEET_I18N_CP = {
     const urlCode = new URLSearchParams(location.search).get('code');
     if (urlCode && await sha256(urlCode) === C.accessCodeHash) { localStorage.setItem(GATE_KEY, C.accessCodeHash); return; }
     const g = $('#gate'); g.hidden = false; document.body.style.overflow = 'hidden';
+    /* V3.23.0 — bouton mis en lumière dès qu'un code est saisi (même erroné) */
+    const gi = $('#gateInput'), gb = $('#gateForm button[type=submit]');
+    const majGate = () => { if (gb) gb.classList.toggle('pret', gi.value.trim() !== ''); };
+    gi.addEventListener('input', () => { majGate(); $('#gateError').textContent = ''; });
+    majGate();
     await new Promise(resolve => {
       $('#gateForm').addEventListener('submit', async ev => {
         ev.preventDefault();
@@ -4248,10 +4317,13 @@ window.UTMB_SHEET_I18N_CP = {
     /* V3.21.0 — un élément « en ligne » (mot insécable, émoji, gras, lien…) qui a la même taille que son parent
        n'est plus redimensionné séparément : il hérite de la taille de son parent. Corrige les mots plus gros
        au milieu d'un titre (ex. « après-midi » dans la Préface) quand le Studio n'est pas à 100 %. */
+    /* V3.26.0 — le parent est aussi comparé quand il n'est pas lui-même redimensionné (ex. div .stage-cp) :
+       un élément en ligne de même taille que son parent n'est JAMAIS redimensionné seul. */
     const herite = el => {
       if (!el.matches('span,strong,em,small,a,b,i')) return false;
-      const p = el.parentElement;
-      return !!p && bases.has(p) && Math.abs(bases.get(el) - bases.get(p)) < .01;
+      const p = el.parentElement; if (!p) return false;
+      const tp = bases.has(p) ? bases.get(p) : (parseFloat(getComputedStyle(p).fontSize) || 16);
+      return Math.abs(bases.get(el) - tp) < .01;
     };
     const mesures = els.filter(el => !herite(el)).map(el => {
       const section = typoSection(el), type = typoType(el), sectionFacteur = section ? typoValeur(section,bp)/100 : 1;
@@ -4269,7 +4341,8 @@ window.UTMB_SHEET_I18N_CP = {
     ['.parchment-map-heading h3,.stage-index-title,.modal-card h3', 16],
     ['.map-kicker', 10],
     ['.stage-sub,.stage-cp', 11],
-    ['.parcours-book .cp-title,.row h3', 13]
+    ['.parcours-book .cp-title,.row h3', 13],
+    ['.parcours-book .cp-meta', 9]                      // V3.25.0 — ligne d'infos des étapes sur une ligne
   ];
   function ajusterLignes() {
     if (!DATA) return;                                // après le 1er rendu seulement (cohérence avec le Studio)
@@ -4554,7 +4627,7 @@ window.UTMB_SHEET_I18N_CP = {
       return `<button type="button" class="cp ${st === 'verrouille' ? 'locked' : ''}${st === 'nouveau' ? ' is-new' : ''}" data-map-stage="${esc(e.id)}">
         <span class="cp-num">${i + 1}</span>${st === 'nouveau' ? `<span class="badge badge-coin" aria-hidden="true">${esc(t('nouveau'))}</span>` : ''}
         <span><span class="cp-title">${esc(e.titre)} ${st === 'nouveau' ? `<span class="badge badge-inline">${esc(t('nouveau'))}</span>` : ''}</span>
-        <span class="cp-meta">${[e.cp, e.lieu, kmTxt(e), dplusTxt(e)].filter(Boolean).map(esc).join(' · ')}</span></span>
+        <span class="cp-meta">${[e.cp, e.lieu, kmTxt(e)].filter(Boolean).map(esc).concat(dplusTxt(e) ? [`<span class="dplus">${esc(dplusTxt(e))}</span>`] : []).join('\u00A0· ')}</span></span>
       </button>`;
     }).join('');
     updateMobileStageWindow(true);
@@ -4786,7 +4859,7 @@ window.UTMB_SHEET_I18N_CP = {
             <span class="eyebrow stage-chapter">${esc(chapterLabel(i + 3))}</span>
             <h2>${esc(e.titre)}</h2>
             ${e.sous_titre ? `<p class="stage-sub">${esc(e.sous_titre)}</p>` : ''}
-            <div class="stage-cp">${[e.cp, e.lieu, kmTxt(e)].filter(Boolean).map(esc).concat(dplusTxt(e) ? [`<span class="dplus">${esc(dplusTxt(e))}</span>`] : []).join(' · ')}</div>
+            <div class="stage-cp">${[e.cp, e.lieu, kmTxt(e)].filter(Boolean).map(esc).concat(dplusTxt(e) ? [`<span class="dplus">${esc(dplusTxt(e))}</span>`] : []).join('\u00A0· ')}</div>
           </div>
           ${st === 'nouveau' ? `<span class="badge badge-coin" aria-hidden="true">${esc(t('nouveau'))}</span>` : ''}
         </header>
@@ -5430,10 +5503,10 @@ window.UTMB_SHEET_I18N_CP = {
 ~~~~javascript
 /* BROCÉLIANDE — service worker (appli installable + secours hors ligne)
    Stratégie « réseau d'abord » : les mises à jour du site sont toujours prises en compte. */
-const CACHE = 'utmb-broceliande-v3.22.0';
+const CACHE = 'utmb-broceliande-v3.26.0';
 const BASE = [
-  './', 'index.html', 'style.css?v=3.22.0', 'app.js?v=3.22.0', 'i18n.js?v=3.22.0',
-  'config.js?v=3.22.0', 'cover.js?v=3.22.0', 'prologue.js?v=3.22.0', 'manifest.webmanifest',
+  './', 'index.html', 'style.css?v=3.26.0', 'app.js?v=3.26.0', 'i18n.js?v=3.26.0',
+  'config.js?v=3.26.0', 'cover.js?v=3.26.0', 'prologue.js?v=3.26.0', 'manifest.webmanifest',
   'icons/icon-192.png', 'assets/cover/cover-main-v333.png', 'assets/cover/Accueil_Mobile_Reference_V2.0.jpg',
   'assets/book/page-vierge.webp', 'assets/book/page-vierge-gauche.webp', 'assets/book/parchment-full-v370.webp',
   'assets/map/carte-broceliande.webp'

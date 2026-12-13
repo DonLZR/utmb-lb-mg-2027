@@ -15,8 +15,8 @@ window.UTMB_I18N = {
       { titre: "Samedi soir : L’apéro, le dîner et la FIESTA", description: "Les choses sérieuses commencent. Au programme : des bulles, un bon repas et une piste de danse ouverte jusqu’au bout de la nuit." },
       { titre: "Dimanche midi : Le Brunch de récupération", description: "Parce qu’on ne se quitte pas comme ça, on remet le couvert au domaine ! Venez en mode décontracté (lunettes noires fortement tolérées) pour débriefer la soirée et reprendre des forces." }
     ],
-    gate_titre: "Zone d'accès coureurs", gate_texte: "Saisissez le code figurant sur votre faire-part.",
-    gate_ph: "Code d'accès", gate_btn: "Entrer sur le parcours", gate_err: "Code incorrect — vérifiez votre faire-part.",
+    gate_titre: "Zone d'accès coureurs", gate_texte: "Saisissez le code secret.",
+    gate_ph: "Sésame…", gate_btn: "Entrer sur le parcours", gate_err: "Code incorrect — réessayez.",
     jours: "jours", heures: "heures", min: "min", sec: "sec",
     chargement: "Chargement du parcours…",
     imagerie: "Imagerie © Esri",
@@ -69,8 +69,8 @@ installer: "📲 Installer l'appli", installer_court: "Installer l'appli", insta
       { titre: "Sabato sera: Aperitivo, cena e FIESTA", description: "Adesso si fa sul serio. In programma: bollicine, una buona cena e una pista da ballo aperta fino a notte fonda." },
       { titre: "Domenica a pranzo: Il brunch di recupero", description: "Perché non ci si saluta così in fretta, torniamo a tavola alla tenuta! Venite comodi (occhiali scuri decisamente ammessi) per commentare la serata e recuperare le forze." }
     ],
-    gate_titre: "Area riservata ai corridori", gate_texte: "Inserite il codice indicato sulla partecipazione.",
-    gate_ph: "Codice di accesso", gate_btn: "Entra nel percorso", gate_err: "Codice errato — controllate la partecipazione.",
+    gate_titre: "Area riservata ai corridori", gate_texte: "Inserite il codice segreto.",
+    gate_ph: "Sesamo…", gate_btn: "Entra nel percorso", gate_err: "Codice errato — riprovate.",
     jours: "giorni", heures: "ore", min: "min", sec: "sec",
     chargement: "Caricamento del percorso…",
     imagerie: "Immagini © Esri",
@@ -123,8 +123,8 @@ installer: "📲 Installa l'app", installer_court: "Installa l'app", installe: "
       { titre: "Sábado por la noche: Aperitivo, cena y FIESTA", description: "Ahora empieza lo bueno. En el programa: espumante, una buena cena y una pista de baile abierta hasta que salga el sol." },
       { titre: "Domingo al mediodía: El brunch de recuperación", description: "Como no vamos a despedirnos tan rápido, ¡volvemos a poner la mesa en el fundo! Vengan cómodos (los lentes oscuros están más que permitidos) para comentar la noche y recuperar fuerzas." }
     ],
-    gate_titre: "Zona de acceso de corredores", gate_texte: "Ingresen el código que aparece en la invitación.",
-    gate_ph: "Código de acceso", gate_btn: "Entrar al recorrido", gate_err: "Código incorrecto — revisen la invitación.",
+    gate_titre: "Zona de acceso de corredores", gate_texte: "Ingresen el código secreto.",
+    gate_ph: "Sésamo…", gate_btn: "Entrar al recorrido", gate_err: "Código incorrecto — inténtenlo de nuevo.",
     jours: "días", heures: "horas", min: "min", sec: "seg",
     chargement: "Cargando el recorrido…",
     imagerie: "Imágenes © Esri",

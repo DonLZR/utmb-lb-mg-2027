@@ -196,6 +196,11 @@
     const urlCode = new URLSearchParams(location.search).get('code');
     if (urlCode && await sha256(urlCode) === C.accessCodeHash) { localStorage.setItem(GATE_KEY, C.accessCodeHash); return; }
     const g = $('#gate'); g.hidden = false; document.body.style.overflow = 'hidden';
+    /* V3.23.0 — bouton mis en lumière dès qu'un code est saisi (même erroné) */
+    const gi = $('#gateInput'), gb = $('#gateForm button[type=submit]');
+    const majGate = () => { if (gb) gb.classList.toggle('pret', gi.value.trim() !== ''); };
+    gi.addEventListener('input', () => { majGate(); $('#gateError').textContent = ''; });
+    majGate();
     await new Promise(resolve => {
       $('#gateForm').addEventListener('submit', async ev => {
         ev.preventDefault();
@@ -405,10 +410,13 @@
     /* V3.21.0 — un élément « en ligne » (mot insécable, émoji, gras, lien…) qui a la même taille que son parent
        n'est plus redimensionné séparément : il hérite de la taille de son parent. Corrige les mots plus gros
        au milieu d'un titre (ex. « après-midi » dans la Préface) quand le Studio n'est pas à 100 %. */
+    /* V3.26.0 — le parent est aussi comparé quand il n'est pas lui-même redimensionné (ex. div .stage-cp) :
+       un élément en ligne de même taille que son parent n'est JAMAIS redimensionné seul. */
     const herite = el => {
       if (!el.matches('span,strong,em,small,a,b,i')) return false;
-      const p = el.parentElement;
-      return !!p && bases.has(p) && Math.abs(bases.get(el) - bases.get(p)) < .01;
+      const p = el.parentElement; if (!p) return false;
+      const tp = bases.has(p) ? bases.get(p) : (parseFloat(getComputedStyle(p).fontSize) || 16);
+      return Math.abs(bases.get(el) - tp) < .01;
     };
     const mesures = els.filter(el => !herite(el)).map(el => {
       const section = typoSection(el), type = typoType(el), sectionFacteur = section ? typoValeur(section,bp)/100 : 1;
@@ -426,7 +434,8 @@
     ['.parchment-map-heading h3,.stage-index-title,.modal-card h3', 16],
     ['.map-kicker', 10],
     ['.stage-sub,.stage-cp', 11],
-    ['.parcours-book .cp-title,.row h3', 13]
+    ['.parcours-book .cp-title,.row h3', 13],
+    ['.parcours-book .cp-meta', 9]                      // V3.25.0 — ligne d'infos des étapes sur une ligne
   ];
   function ajusterLignes() {
     if (!DATA) return;                                // après le 1er rendu seulement (cohérence avec le Studio)
@@ -711,7 +720,7 @@
       return `<button type="button" class="cp ${st === 'verrouille' ? 'locked' : ''}${st === 'nouveau' ? ' is-new' : ''}" data-map-stage="${esc(e.id)}">
         <span class="cp-num">${i + 1}</span>${st === 'nouveau' ? `<span class="badge badge-coin" aria-hidden="true">${esc(t('nouveau'))}</span>` : ''}
         <span><span class="cp-title">${esc(e.titre)} ${st === 'nouveau' ? `<span class="badge badge-inline">${esc(t('nouveau'))}</span>` : ''}</span>
-        <span class="cp-meta">${[e.cp, e.lieu, kmTxt(e), dplusTxt(e)].filter(Boolean).map(esc).join(' · ')}</span></span>
+        <span class="cp-meta">${[e.cp, e.lieu, kmTxt(e)].filter(Boolean).map(esc).concat(dplusTxt(e) ? [`<span class="dplus">${esc(dplusTxt(e))}</span>`] : []).join('\u00A0· ')}</span></span>
       </button>`;
     }).join('');
     updateMobileStageWindow(true);
@@ -943,7 +952,7 @@
             <span class="eyebrow stage-chapter">${esc(chapterLabel(i + 3))}</span>
             <h2>${esc(e.titre)}</h2>
             ${e.sous_titre ? `<p class="stage-sub">${esc(e.sous_titre)}</p>` : ''}
-            <div class="stage-cp">${[e.cp, e.lieu, kmTxt(e)].filter(Boolean).map(esc).concat(dplusTxt(e) ? [`<span class="dplus">${esc(dplusTxt(e))}</span>`] : []).join(' · ')}</div>
+            <div class="stage-cp">${[e.cp, e.lieu, kmTxt(e)].filter(Boolean).map(esc).concat(dplusTxt(e) ? [`<span class="dplus">${esc(dplusTxt(e))}</span>`] : []).join('\u00A0· ')}</div>
           </div>
           ${st === 'nouveau' ? `<span class="badge badge-coin" aria-hidden="true">${esc(t('nouveau'))}</span>` : ''}
         </header>

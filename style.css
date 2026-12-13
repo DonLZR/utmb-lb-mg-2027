@@ -1990,3 +1990,49 @@ body.book-closed #navLinks,body.book-opening #navLinks,body.prologue-ouvert #nav
 .programme-lieu-btn:focus-visible{outline:2px solid #d7aa5b;outline-offset:2px}
 .programme-lieu-btn .pl-ico{font-size:1rem;line-height:1}
 @media (max-width:600px){.programme-lieu-btn{font-size:.82rem;padding:.5rem .9rem}}
+/* =====================================================================
+   V3.23.0
+   ===================================================================== */
+/* Zone d'accès coureurs : libellé centré dans la pastille ; mise en lumière dès qu'un code est saisi
+   (même rendu que les boutons d'envoi des formulaires). */
+.gate-card .btn-gold[type=submit]{position:relative;justify-content:center;text-align:center;
+  opacity:.78;filter:saturate(.55);transition:opacity .25s,filter .25s,background .25s,box-shadow .25s,transform .2s}
+.gate-card .btn-gold[type=submit].pret{opacity:1;filter:none;color:#fff;background:linear-gradient(135deg,#de7b88,#b54a62);
+  box-shadow:0 12px 26px -10px rgba(181,74,98,.85)}
+.gate-card .btn-gold[type=submit].pret:hover{background:linear-gradient(135deg,#e88a96,#a63f57)}
+.gate-card .btn-gold[type=submit].pret::after{content:"";position:absolute;inset:-3px;border-radius:inherit;pointer-events:none;
+  border:2px solid rgba(222,123,136,.75);animation:btn-pret 1.8s ease-out infinite}
+/* =====================================================================
+   V3.24.0
+   ===================================================================== */
+/* Mobile — liste des étapes : le badge « Nouveau » est décalé vers la gauche pour ne jamais
+   chevaucher la coche de l'étape sélectionnée (toutes étapes, toutes langues). */
+@media (max-width:820px){
+  .parcours-book .cp.is-new{padding-right:6.6rem!important}
+  .parcours-book .cp .badge-coin{right:2.35rem!important}
+}
+@media (max-width:600px){
+  .parcours-book .cp .badge-coin{right:2.05rem!important}
+}
+/* =====================================================================
+   V3.25.0
+   ===================================================================== */
+/* Mobile — liste des étapes : la réserve pour le badge « Nouveau » ne concerne plus que la ligne
+   du titre ; la ligne d'infos (cp · lieu · km · D+) récupère toute la largeur et tient sur une ligne
+   (taille ajustée par app.js > ajusterLignes, plancher 9 px ; au-delà, retour entre deux mots). */
+@media (max-width:820px){
+  .parcours-book .cp.is-new{padding-right:.48rem!important}
+  .parcours-book .cp.is-new .cp-title{padding-right:5.2rem}
+  .parcours-book .cp .cp-meta{white-space:nowrap}
+  .parcours-book .cp .cp-meta.fit-retour{white-space:normal}
+}
+@media (max-width:600px){
+  .parcours-book .cp.is-new .cp-title{padding-right:4.9rem}
+}
+/* =====================================================================
+   V3.26.0
+   ===================================================================== */
+/* D+ : même taille que le reste de la ligne (aucune taille propre, y compris réglages Studio
+   ou ajustement « une ligne ») ; s'il faut passer à la ligne, tout le dénivelé passe dessous. */
+.dplus{font-size:inherit!important;white-space:nowrap}
+
