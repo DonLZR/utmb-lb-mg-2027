@@ -1,13 +1,22 @@
-/* UTMB — moteur du site V2.4.2 (le contenu se gère dans le Google Sheet) */
+/* BROCÉLIANDE — moteur du site V3.11.0 (socle fonctionnel préservé, couverture immersive) */
 (() => {
   'use strict';
   const C = window.UTMB_CONFIG, I18N = window.UTMB_I18N, FLAGS = window.UTMB_FLAGS;
   const $ = (s, r = document) => r.querySelector(s);
   const SEEN_KEY = 'utmb_seen', DOSSARD_KEY = 'utmb_dossard', GATE_KEY = 'utmb_ok', LANG_KEY = 'utmb_lang',
-        SCROLL_KEY = 'utmb_scroll', MODE_KEY = 'utmb_mode', FORMS_KEY = 'utmb_forms', UNLOCK_KEY = 'utmb_unlock';
+        SCROLL_KEY = 'utmb_scroll', FORMS_KEY = 'utmb_forms', UNLOCK_KEY = 'utmb_unlock';
   const NOUVEAU_PERSO_H = 48;                     // durée (heures) du badge « Nouveau » après un déblocage personnel
-let DATA = null, DATA_SIG = '', RAW = null, map = null, VIEW = null, markers = {}, touring = false, tourRaf = null, MODE = '3d', deferredInstall = null;
-  let chronoTarget = null, chronoTimer = null, slideTimer = null, pendingFly = null, mapWanted = false, mapLibPromise = null;
+  let DATA = null, DATA_SIG = '', RAW = null, deferredInstall = null, selectedMapStage = null;
+  let chronoTarget = null, chronoTimer = null, slideTimer = null;
+  /* V3.18.0 — compteur d'ouvertures du site (une par session de navigation). */
+  const VISITES_KEY = 'utmb_visites', SESSION_KEY = 'utmb_session';
+  try {
+    if (!sessionStorage.getItem(SESSION_KEY)) {
+      sessionStorage.setItem(SESSION_KEY, '1');
+      localStorage.setItem(VISITES_KEY, String((+localStorage.getItem(VISITES_KEY) || 0) + 1));
+    }
+  } catch (e) {}
+  const premiereVisite = () => { try { return (+localStorage.getItem(VISITES_KEY) || 1) <= 1; } catch (e) { return false; } };
 
   /* ---------- Langue ---------- */
   const LANGS = (C.langues || ['fr']).filter(l => I18N[l]);
@@ -89,10 +98,17 @@ let DATA = null, DATA_SIG = '', RAW = null, map = null, VIEW = null, markers = {
     observerCorrections();
   }
 
+  /* V3.18.0 — 1re ouverture du site : retour à la couverture, et le prologue sera rejoué dans la nouvelle langue.
+     Ouvertures suivantes : la langue change sur la page en cours (couverture sautée, position conservée). */
   function switchLang(l) {
     if (!LANGS.includes(l) || l === LANG) return;
     localStorage.setItem(LANG_KEY, l);
-    sessionStorage.setItem(SCROLL_KEY, String(scrollY));
+    const couvertureOuverte = !!document.getElementById('bookCover')?.hidden;
+    try {
+      sessionStorage.removeItem(SCROLL_KEY);
+      if (premiereVisite()) sessionStorage.setItem('utmb_prologue_force', '1');
+      else if (couvertureOuverte) { sessionStorage.setItem(SCROLL_KEY, String(scrollY)); sessionStorage.setItem('utmb_skip_cover', '1'); }
+    } catch (e) {}
     const u = new URL(location.href);
     u.searchParams.delete('lang');
     history.replaceState(null, '', u.toString());
@@ -102,6 +118,8 @@ let DATA = null, DATA_SIG = '', RAW = null, map = null, VIEW = null, markers = {
     document.documentElement.lang = LANG;
     document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
     document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+    document.querySelectorAll('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', t(el.dataset.i18nAria)); });
+    document.querySelectorAll('[data-i18n-alt]').forEach(el => { el.setAttribute('alt', t(el.dataset.i18nAlt)); });
     document.querySelectorAll('[data-lang-switch]').forEach(box => {
       box.innerHTML = LANGS.map(l => `<button type="button" data-lang="${l}" aria-pressed="${l === LANG}" title="${I18N[l]._nom}" aria-label="${I18N[l]._nom}">${FLAGS[l] || l.toUpperCase()}</button>`).join('');
       box.addEventListener('click', ev => {
@@ -128,6 +146,9 @@ let DATA = null, DATA_SIG = '', RAW = null, map = null, VIEW = null, markers = {
   const ecranW = () => Math.min(2000, Math.round((window.innerWidth || 1000) * Math.min(2, window.devicePixelRatio || 1)));
   const imgTag = (src, alt = '') => `<img src="${esc(sized(src, 700))}" alt="${esc(alt)}" loading="lazy" decoding="async" data-zoom data-full="${esc(src)}">`;
   const fmtNum = n => Number(n).toLocaleString(t('_locale'));
+  /* V3.18.0 — distance et dénivelé positif (colonne « altitude » du Sheet) ; vides = non affichés. */
+  const kmTxt = e => e && e.km !== '' && e.km != null ? 'km ' + e.km : '';
+  const dplusTxt = e => { const n = num(e && e.altitude); return n === null || n <= 0 ? '' : fmtNum(Math.round(n)) + 'm D+'; };
 
   /* Dates : « 2027-07-24 », « 2027-07-24T15:00 », « 24/07/2027 », « 24/07/2027 15:00 » → heure locale */
   function parseDate(v) {
@@ -139,14 +160,6 @@ let DATA = null, DATA_SIG = '', RAW = null, map = null, VIEW = null, markers = {
     if (m) return new Date(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0));
     const d = new Date(s); return isNaN(d) ? null : d;
   }
-
-  /* Proximité de deux étapes (marqueurs superposés) */
-  const close = (a, b) => Math.abs(a.lat - b.lat) < 0.02 && Math.abs(a.lng - b.lng) < 0.02;
-  const stackedIds = () => {
-    const out = new Set();
-    DATA.etapes.forEach((e, i) => { if (DATA.etapes.slice(0, i).some(p => close(p, e))) out.add(e.id); });
-    return out;
-  };
 
   /* ---------- Mémoire de l'appareil : formulaires envoyés ---------- */
   const lireJSON = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? d; } catch (e) { return d; } };
@@ -211,8 +224,38 @@ let DATA = null, DATA_SIG = '', RAW = null, map = null, VIEW = null, markers = {
       return d;
     } catch (e) { return null; } finally { if (to) clearTimeout(to); }
   }
+  /* V3.19.0 — textes du Sheet traduits via i18n.js > UTMB_SHEET_I18N (clé = texte français).
+     Sans traduction connue, le texte du Sheet reste affiché tel quel. */
+  const cleSheet = s => String(s ?? '').normalize('NFC').replace(/[’‘]/g, "'").replace(/\.\.\./g, '…')
+    .replace(/\s+/g, ' ').trim().toLowerCase();
+  const DICO_SHEET = (() => {
+    const src = window.UTMB_SHEET_I18N || {}, col = { it: 0, es: 1 }[LANG], out = new Map();
+    if (col === undefined) return out;
+    Object.keys(src).forEach(k => { const v = src[k] && src[k][col]; if (v) out.set(cleSheet(k), v); });
+    return out;
+  })();
+  const trSheet = v => (typeof v === 'string' && v.trim() && DICO_SHEET.get(cleSheet(v))) || v;
+  function traduireSheet(d) {
+    if (!DICO_SHEET.size) return;
+    const champs = (liste, cles) => (liste || []).forEach(x => x && cles.forEach(k => { if (x[k] != null) x[k] = trSheet(x[k]); }));
+      champs(d.etapes, ['titre', 'sous_titre', 'cp', 'lieu', 'contenu', 'indice', 'lien_libelle']);
+      /* V3.21.0 — colonne « cp » (points de passage) : vocabulaire trail imposé, y compris quand
+         l'Apps Script a déjà traduit automatiquement le texte (« alloggi », « Alojamiento »…). */
+      const cpMap = window.UTMB_SHEET_I18N_CP || {}, col = { it: 0, es: 1 }[LANG];
+      if (col !== undefined) {
+        const dico = new Map(Object.keys(cpMap).map(k => [cleSheet(k), cpMap[k][col]]));
+        (d.etapes || []).forEach(e => {
+          if (!e || typeof e.cp !== 'string') return;
+          const m = e.cp.trim().match(/^(.*?)(\s+\d+)?$/), v = dico.get(cleSheet(m[1]));
+          if (v) e.cp = v + (m[2] || '');
+        });
+      }
+    champs(d.hebergements, ['nom', 'type', 'distance', 'prix', 'description']);
+    champs(d.programme, ['titre', 'lieu', 'description']);
+  }
   function prepare(d) {
     activerCorrections(d.corrections || []);
+    traduireSheet(d);
     d.parametres = d.parametres || {};
     d.etapes = (d.etapes || []).filter(e => e.titre)
       .map((e, i) => ({ ...e, ordre: Number(e.ordre) || i + 1, lat: num(e.lat) ?? NaN, lng: num(e.lng) ?? NaN }))
@@ -254,22 +297,6 @@ let DATA = null, DATA_SIG = '', RAW = null, map = null, VIEW = null, markers = {
     return d;
   }
 
-  function computeView() {
-    const p = DATA.parametres, v = { ...C.map };
-    const b = num(p.carte_orientation), z = num(p.carte_zoom), pi = num(p.carte_inclinaison), r = num(p.carte_relief);
-    if (b !== null) v.bearing = b;
-    if (z !== null) v.zoom = Math.min(16, Math.max(6, z));
-    if (!matchMedia('(min-width:821px)').matches) {          // téléphone : écran étroit → on prend plus de hauteur
-      const zm = num(p.carte_zoom_mobile);
-      v.zoom = zm !== null ? Math.min(16, Math.max(6, zm)) : v.zoom - 0.6;
-    }
-    if (pi !== null) v.pitch = Math.min(80, Math.max(0, pi));
-    if (r !== null) v.exaggeration = Math.min(3, Math.max(0.5, r));
-    const c = String(p.carte_centre || '').split(/[;\s]+|,\s+/).map(num).filter(x => x !== null);
-    if (c.length === 2) v.center = [c[1], c[0]];
-    return v;
-  }
-
   /* ---------- Accueil : compte à rebours + altimètre ---------- */
   const PROFIL = [[0,62],[22,56],[44,59],[68,48],[92,52],[116,41],[140,45],[164,33],[188,37],[212,26],[236,29],[258,17],[280,8],[300,13]];
   function profilY(x) {
@@ -304,14 +331,23 @@ let DATA = null, DATA_SIG = '', RAW = null, map = null, VIEW = null, markers = {
     chronoTarget = target;
     $('#heroDate').textContent = target.toLocaleDateString(t('_locale'), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
     $('#chrono').hidden = false;
+    const coverCountdown = $('#coverCountdown');
+    if (coverCountdown) coverCountdown.hidden = false;
     initAltimetre();
     let last = -1;
     const tick = () => {
       let s = Math.max(0, Math.floor((chronoTarget - Date.now()) / 1000));
-      $('#cJ').textContent = Math.floor(s / 86400); s %= 86400;
-      $('#cH').textContent = String(Math.floor(s / 3600)).padStart(2, '0'); s %= 3600;
-      $('#cM').textContent = String(Math.floor(s / 60)).padStart(2, '0');
-      $('#cS').textContent = String(s % 60).padStart(2, '0');
+      const values = {
+        J: Math.floor(s / 86400),
+        H: String(Math.floor((s % 86400) / 3600)).padStart(2, '0'),
+        M: String(Math.floor((s % 3600) / 60)).padStart(2, '0'),
+        S: String(s % 60).padStart(2, '0')
+      };
+      Object.entries(values).forEach(([unit, value]) => {
+        const hero = $('#c' + unit), coverValue = $('#cc' + unit);
+        if (hero) hero.textContent = value;
+        if (coverValue) coverValue.textContent = value;
+      });
       const minute = Math.floor(Date.now() / 60000);
       if (minute !== last) { last = minute; majAltimetre(chronoTarget); }
     };
@@ -319,27 +355,183 @@ let DATA = null, DATA_SIG = '', RAW = null, map = null, VIEW = null, markers = {
   }
   /* Accueil minimal, affiché avant même l'arrivée des données */
   function renderHeroInstant() {
-    $('#footerVersion').textContent = 'v' + C.version;
     const target = parseDate(C.dateMariage);
     if (target) startChrono(target);
   }
 
+  /* V3.14.0 — géométrie de couverture : source unique dans cover.js (profils paysage/portrait
+     ancrés sur l'image, valeurs dans config.js > coverAnchors). Jamais pilotée par le Google Sheet. */
+  function renderCoverSettings() {
+    const g = window.BroceliandeCover && window.BroceliandeCover.geometrie;
+    if (g) g.appliquer();
+  }
+
+  /* ---------- Studio : tailles de TOUS les textes, sans modifier le rendu à 100 % ---------- */
+  const FONT_ORIG = new WeakMap();
+  let fontResizeTimer = null;
+  const TYPO_FAMILLES = ['couverture','chronometre','titres_chapitres','titres','sous_titres','paragraphes','programme','parcours','etapes','formulaires','boutons','navigation','badges','coach'];
+  function typoBreakpoint() { return innerWidth <= 600 ? 'mobile' : innerWidth <= 1024 ? 'tablette' : 'pc'; }
+  function typoValeur(famille, bp) {
+    const p = (DATA && DATA.parametres) || {}, cle = 'typo_' + famille + '_' + bp, n = num(p[cle]);
+    const min = famille === 'global' ? 80 : ['couverture','titres_chapitres','titres'].includes(famille) ? 70 : 80;
+    const max = famille === 'global' ? 125 : ['couverture','titres_chapitres','titres'].includes(famille) ? 150 : 135;
+    return Math.min(max, Math.max(min, n === null ? 100 : n));
+  }
+  function typoSection(el) {
+    if (el.closest('#bookCover')) return el.closest('.cover-countdown') ? 'chronometre' : 'couverture';
+    if (el.closest('form,.form,.gate-card')) return 'formulaires';
+    if (el.closest('#programme')) return 'programme';
+    if (el.closest('#parcours')) return 'parcours';
+    if (el.closest('.stage')) return 'etapes';
+    return null;
+  }
+  function typoType(el) {
+    if (el.matches('.cover-inscription-localized') || el.closest('.cover-inscription-localized')) return 'titres';
+    if (el.closest('.nav')) return 'navigation';
+    if (el.matches('button,.btn,[role="button"]') || el.closest('button,.btn,[role="button"]')) return 'boutons';
+    if (el.matches('.badge,.stage-new,.badge-coin,.nl-badge,.chip') || el.closest('.badge,.stage-new,.badge-coin,.nl-badge,.chip')) return 'badges';
+    if (el.matches('.eyebrow,.stage-chapter,.programme-chapter,.chapter-kicker') || el.closest('.eyebrow,.stage-chapter,.programme-chapter,.chapter-kicker')) return 'titres_chapitres';
+    if (el.matches('h1,h2,h3,h4,.hero-title,.programme-title,.cp-title,.row-title')) return 'titres';
+    if (el.matches('.hero-sub,.stage-sub,.programme-intro,.cp-meta,.form-legende')) return 'sous_titres';
+    return 'paragraphes';
+  }
+  function appliquerTypographieStudio() {
+    if (!DATA) return;
+    const selecteur = 'h1,h2,h3,h4,h5,h6,p,li,dt,dd,a,button,label,input,select,textarea,legend,small,strong,em,span';
+    const els = [...document.querySelectorAll(selecteur)].filter(el => !el.closest('script,style,svg,#bookCover') && (el.textContent || el.matches('input,select,textarea')));
+    els.forEach(el => { if (!FONT_ORIG.has(el)) FONT_ORIG.set(el, el.style.fontSize || ''); el.style.fontSize = FONT_ORIG.get(el); el.classList.remove('font-studio-scaled'); });
+    const bp = typoBreakpoint(), global = typoValeur('global', bp) / 100;
+    const bases = new Map(els.map(el => [el, parseFloat(getComputedStyle(el).fontSize) || 16]));
+    /* V3.21.0 — un élément « en ligne » (mot insécable, émoji, gras, lien…) qui a la même taille que son parent
+       n'est plus redimensionné séparément : il hérite de la taille de son parent. Corrige les mots plus gros
+       au milieu d'un titre (ex. « après-midi » dans la Préface) quand le Studio n'est pas à 100 %. */
+    const herite = el => {
+      if (!el.matches('span,strong,em,small,a,b,i')) return false;
+      const p = el.parentElement;
+      return !!p && bases.has(p) && Math.abs(bases.get(el) - bases.get(p)) < .01;
+    };
+    const mesures = els.filter(el => !herite(el)).map(el => {
+      const section = typoSection(el), type = typoType(el), sectionFacteur = section ? typoValeur(section,bp)/100 : 1;
+      const facteur = Math.min(1.6, Math.max(.65, global * sectionFacteur * typoValeur(type,bp)/100));
+      return { el, facteur, base: bases.get(el) };
+    });
+    mesures.forEach(x => { if (Math.abs(x.facteur - 1) < .001) return; x.el.style.fontSize = (x.base * x.facteur).toFixed(2) + 'px'; x.el.classList.add('font-studio-scaled'); });
+  }
+  /* ---------- V3.16.0 — Titres et sous-titres sur une seule ligne ----------
+     Après le Studio : si un titre déborde sur une ligne, sa taille est réduite juste ce qu'il faut,
+     sans descendre sous un plancher de lisibilité. Si cela ne suffit pas, le titre passe à la ligne
+     ENTRE deux mots (jamais au milieu d'un mot, voir style.css V3.16.0). */
+  const LIGNE_UNIQUE = [
+    ['.programme-heading h2,.parcours-heading h2,.stage-head h2,.memory-ribbon-heading h2,.gate-card h2,.galerie .section-head h2', 20],
+    ['.parchment-map-heading h3,.stage-index-title,.modal-card h3', 16],
+    ['.map-kicker', 10],
+    ['.stage-sub,.stage-cp', 11],
+    ['.parcours-book .cp-title,.row h3', 13]
+  ];
+  function ajusterLignes() {
+    if (!DATA) return;                                // après le 1er rendu seulement (cohérence avec le Studio)
+    LIGNE_UNIQUE.forEach(([sel, plancher]) => document.querySelectorAll(sel).forEach(el => {
+      if (el.dataset.fitPose !== undefined && el.style.fontSize === el.dataset.fitPose) el.style.fontSize = el.dataset.fitAvant || '';
+      delete el.dataset.fitPose; delete el.dataset.fitAvant;
+      el.classList.remove('fit-retour');
+      if (!el.offsetParent && getComputedStyle(el).position !== 'fixed') return;      // masqué : traité plus tard
+      el.classList.add('fit-mesure');
+      const dispo = el.clientWidth, besoin = el.scrollWidth;
+      if (dispo > 0 && besoin > dispo + 1) {
+        const taille = parseFloat(getComputedStyle(el).fontSize) || 16;
+        const cible = Math.floor(taille * (dispo / besoin) * 0.98 * 10) / 10;
+        const finale = Math.max(Math.min(plancher, taille), cible);
+        el.dataset.fitAvant = el.style.fontSize;
+        el.style.fontSize = finale + 'px';
+        el.dataset.fitPose = el.style.fontSize;
+        if (finale > cible) el.classList.add('fit-retour');                        // plancher atteint : retour entre deux mots
+      }
+      el.classList.remove('fit-mesure');
+    }));
+    ajusterDossard();
+  }
+  /* Mots composés (« Dites-nous », « week-end »…) : jamais coupés au trait d'union.
+     Ponctuation française : « Oui », « : », « ! »… ne se retrouvent jamais seuls en début de ligne. */
+  function motsComposesInsecables() {
+    const racines = document.querySelectorAll('#programme, #parcours, #sections, #galerie');
+    const motif = /[\p{L}\p{N}’']+(?:-[\p{L}\p{N}’']+)+/gu;
+    racines.forEach(racine => {
+      const tw = document.createTreeWalker(racine, NodeFilter.SHOW_TEXT, {
+        acceptNode: n => (!n.parentElement || n.parentElement.closest('script,style,textarea,select,option,.mot-insecable'))
+          ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT
+      });
+      const noeuds = []; let n; while ((n = tw.nextNode())) noeuds.push(n);
+      noeuds.forEach(noeud => {
+        const ponctue = noeud.data.replace(/« /g, '«\u00A0').replace(/ ([»:;!?])/g, '\u00A0$1');
+        if (ponctue !== noeud.data) noeud.data = ponctue;
+        if (!/\S-\S/.test(noeud.data)) return;
+        const txt = noeud.data, frag = document.createDocumentFragment(); let dernier = 0, m;
+        motif.lastIndex = 0;
+        while ((m = motif.exec(txt))) {
+          if (m[0].length > 28) continue;                                 // très long : laissé libre
+          frag.appendChild(document.createTextNode(txt.slice(dernier, m.index)));
+          const s = document.createElement('span'); s.className = 'mot-insecable'; s.textContent = m[0];
+          frag.appendChild(s); dernier = m.index + m[0].length;
+        }
+        if (!dernier) return;
+        frag.appendChild(document.createTextNode(txt.slice(dernier)));
+        noeud.parentNode.replaceChild(frag, noeud);
+      });
+    });
+  }
+  /* V3.20.0 — aucun émoji en italique : chaque émoji des zones de texte est isolé en style droit. */
+  const RE_EMOJI = /(?![©®™])(?:\p{Extended_Pictographic}|\p{Regional_Indicator})(?:\uFE0F|\u200D(?:\p{Extended_Pictographic})|[\u{1F3FB}-\u{1F3FF}])*/gu;
+  function emojisDroits() {
+    document.querySelectorAll('#programme, #parcours, #sections, #galerie, .footer').forEach(racine => {
+      const tw = document.createTreeWalker(racine, NodeFilter.SHOW_TEXT, {
+        acceptNode: n => (!n.parentElement || n.parentElement.closest('script,style,textarea,select,option,.emoji-droit'))
+          ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT
+      });
+      const noeuds = []; let n; while ((n = tw.nextNode())) { RE_EMOJI.lastIndex = 0; if (RE_EMOJI.test(n.data)) noeuds.push(n); }
+      noeuds.forEach(noeud => {
+        const txt = noeud.data, frag = document.createDocumentFragment(); let dernier = 0, m;
+        RE_EMOJI.lastIndex = 0;
+        while ((m = RE_EMOJI.exec(txt))) {
+          frag.appendChild(document.createTextNode(txt.slice(dernier, m.index)));
+          const s = document.createElement('span'); s.className = 'emoji-droit'; s.textContent = m[0];
+          frag.appendChild(s); dernier = m.index + m[0].length;
+        }
+        frag.appendChild(document.createTextNode(txt.slice(dernier)));
+        noeud.parentNode.replaceChild(frag, noeud);
+      });
+    });
+  }
+  let lignesTimer = null;
+  const programmerLignes = () => { clearTimeout(lignesTimer); lignesTimer = setTimeout(ajusterLignes, 60); };
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(programmerLignes);
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', programmerLignes);
+  addEventListener('broceliande:cover-opened', programmerLignes);
+  addEventListener('broceliande:prologue-fin', programmerLignes);
+
+  /* Le titre et le chrono sont exclus du Studio : config.js est l'unique source de géométrie. */
+  function ajusterInscriptionCouverturePc() { /* Modèle ancré : aucun recalcul lié au viewport. */ }
+  function programmerTypographie() {
+    clearTimeout(fontResizeTimer);
+    fontResizeTimer = setTimeout(() => { renderCoverSettings(); appliquerTypographieStudio(); ajusterLignes(); }, 120);
+  }
+
   function renderHero() {
     const p = DATA.parametres;
-    $('#heroTitre').textContent = p.titre || 'U.T.M.B.';
+    $('#heroTitre').textContent = p.course_nom || 'BROCÉLIANDE';
     $('#heroSousTitre').textContent = p.sous_titre || '';
     $('#heroPrenoms').textContent = p.prenoms || '';
     $('#heroLieu').textContent = p.lieu || '';
     $('#introMessage').textContent = p.message_accueil || '';
-    document.title = `${p.titre || 'U.T.M.B.'} — ${p.sous_titre || ''}`;
-    $('#footerVersion').textContent = 'v' + C.version;
+    document.title = `UTMB WEDDING SERIES — ${p.course_nom || 'BROCÉLIANDE'}`;
 
     const target = parseDate(p.date_mariage) || parseDate(C.dateMariage);
     if (target) {
       startChrono(target);
     }
+    window.UTMB_INFOS = { prenoms: p.prenoms || '', date: target || null };   // V3.15.0 — lu par le prologue de Merlin
 
-    const bg = $('#heroBg'), imgs = photos('accueil');
+    const bg = $('#heroBg'), imgs = photos('accueil').slice();
+    if (!imgs.length && C.heroFallback) imgs.push(C.heroFallback);
     /* Cadrage de la photo d'accueil (onglet Parametres) : 0 = gauche/haut, 50 = centre, 100 = droite/bas */
     const pc = (v, d) => { const n = num(v); return n === null ? d : Math.min(100, Math.max(0, n)); };
     const px = pc(p.accueil_position_h, 50), py = pc(p.accueil_position_v, 50);
@@ -409,11 +601,38 @@ let DATA = null, DATA_SIG = '', RAW = null, map = null, VIEW = null, markers = {
   }
   addEventListener('resize', () => strips.forEach((st, tr) => { st.half = tr.scrollWidth / 2; }));
 
-    function hideDossard() { $('#dossard').hidden = true; }
+    function hideDossard() { $('#dossard').hidden = true; majDossardSection(); }
     function showDossard(d) {
       $('#dossard').hidden = false;
     $('#dossardNum').textContent = String(d.num).padStart(3, '0');
     $('#dossardName').textContent = d.nom;
+    majDossardSection();
+  }
+  /* V3.18.0 — dossard épinglé en biais dans le coin de la section d'inscription (mémorisé sur l'appareil). */
+  function majDossardSection() {
+    document.querySelectorAll('.stage-dossard').forEach(x => x.remove());
+    document.querySelectorAll('.stage.has-dossard').forEach(s => s.classList.remove('has-dossard'));
+    const d = lireJSON(DOSSARD_KEY, null);
+    if (!d || !d.num || !DATA) return;
+    const e = DATA.etapes.find(x => norm(x.type) === 'presence'); if (!e) return;
+    const sec = document.getElementById(e.id); if (!sec || sec.classList.contains('locked')) return;
+    const head = sec.querySelector('.stage-head'); if (!head) return;
+    const n = String(d.num).padStart(3, '0');
+    const el = document.createElement('div');
+    el.className = 'stage-dossard'; el.setAttribute('role', 'img'); el.setAttribute('aria-label', t('dossard_aria', { n }));
+    el.innerHTML = `<span class="sd-top" aria-hidden="true">BROCÉLIANDE</span><span class="sd-num" aria-hidden="true">${esc(n)}</span>` +
+      `<span class="sd-nom" aria-hidden="true">${esc(d.nom || 'UTMB')}</span>`;
+    head.appendChild(el); sec.classList.add('has-dossard');
+    ajusterDossard();
+  }
+  /* V3.22.0 — « BROCÉLIANDE » toujours sur une seule ligne dans le bandeau du dossard :
+     si le mot déborde (police, écran, zoom), sa taille est réduite juste ce qu'il faut. */
+  function ajusterDossard() {
+    document.querySelectorAll('.stage-dossard .sd-top').forEach(el => {
+      el.style.fontSize = '';
+      let taille = parseFloat(getComputedStyle(el).fontSize) || 9, n = 0;
+      while (el.scrollWidth > el.clientWidth + .5 && taille > 5 && n++ < 30) { taille -= .25; el.style.fontSize = taille + 'px'; }
+    });
   }
 
   /* ---------- Installation en appli ---------- */
@@ -462,237 +681,77 @@ let DATA = null, DATA_SIG = '', RAW = null, map = null, VIEW = null, markers = {
       });
     }, { rootMargin: '-45% 0px -50% 0px' });
     spy = io;
-    document.querySelectorAll('.stage, #galerie').forEach(s => io.observe(s));
+    document.querySelectorAll('#programme, #parcours, .stage, #galerie').forEach(s => io.observe(s));
   }
 
   /* ---------- Progression ---------- */
+  const mapStages = () => DATA ? DATA.etapes.slice(0, Math.max(1, Number(C.parchmentMap?.limit) || 5)) : [];
   function renderProgress() {
-    const total = DATA.etapes.length, open = DATA.etapes.filter(isOpen);
+    const stages = mapStages(), total = stages.length, open = stages.filter(isOpen);
     const last = open[open.length - 1];
-    const maxKm = Math.max(...DATA.etapes.map(e => Number(e.km) || 0), 1);
+    const maxKm = Math.max(...stages.map(e => Number(e.km) || 0), 1);
     const pct = total ? Math.round(((last ? Number(last.km) || 0 : 0) / maxKm) * 100) : 0;
     setTimeout(() => $('#progressFill').style.width = Math.max(pct, open.length ? 6 : 0) + '%', 300);
-    $('#progressText').textContent = t('progress', { n: open.length, t: total }) + (last && last.km !== '' ? ` · km ${last.km}` : '');
+    /* V3.17.0 — « km X » dans son propre bloc : passe sous « … débloqués · » sur mobile (style.css). */
+    const pt = $('#progressText'), km = last ? [kmTxt(last), dplusTxt(last)].filter(Boolean).join(' · ') : '';
+    pt.textContent = t('progress', { n: open.length, t: total }) + (km ? ' · ' : '');
+    if (km) { const s = document.createElement('span'); s.className = 'progress-km'; s.textContent = km; pt.appendChild(s); }
   }
 
-  /* ---------- Panneau des points de passage ---------- */
+  /* ---------- Carte parchemin : cinq étapes issues du Sheet ---------- */
+  function parchmentPosition(e, i) {
+    const fallback = C.parchmentMap?.positions?.[i] || { x: 50, y: 50 };
+    const clamp = (v, def) => Math.min(96, Math.max(4, num(v) ?? def));
+    return { x: clamp(e.carte_x, fallback.x), y: clamp(e.carte_y, fallback.y) };
+  }
+
   function renderPanel() {
-    $('#cpPanel').innerHTML = DATA.etapes.map((e, i) => {
+    $('#cpPanel').innerHTML = mapStages().map((e, i) => {
       const st = statut(e);
-      return `<button type="button" class="cp ${st === 'verrouille' ? 'locked' : ''}${st === 'nouveau' ? ' is-new' : ''}" data-id="${esc(e.id)}">
-        <span class="cp-num">${st === 'verrouille' ? '🔒' : i + 1}</span>${st === 'nouveau' ? `<span class="badge badge-coin" aria-hidden="true">${esc(t('nouveau'))}</span>` : ''}
+      return `<button type="button" class="cp ${st === 'verrouille' ? 'locked' : ''}${st === 'nouveau' ? ' is-new' : ''}" data-map-stage="${esc(e.id)}">
+        <span class="cp-num">${i + 1}</span>${st === 'nouveau' ? `<span class="badge badge-coin" aria-hidden="true">${esc(t('nouveau'))}</span>` : ''}
         <span><span class="cp-title">${esc(e.titre)} ${st === 'nouveau' ? `<span class="badge badge-inline">${esc(t('nouveau'))}</span>` : ''}</span>
-        <span class="cp-meta">${esc(e.cp || '')} · ${esc(e.lieu || '')}${e.km !== '' && e.km != null ? ' · km ' + esc(e.km) : ''}</span></span>
+        <span class="cp-meta">${[e.cp, e.lieu, kmTxt(e), dplusTxt(e)].filter(Boolean).map(esc).join(' · ')}</span></span>
       </button>`;
     }).join('');
+    updateMobileStageWindow(true);
   }
+
+  /* Mobile V3.8 : les cinq étapes restent visibles. La sélection est portée
+     directement par la liste et synchronisée avec les pastilles de la carte. */
+  function updateMobileStageWindow() {
+    const panel = $('#cpPanel'); if (!panel) return;
+    panel.classList.remove('is-rolling');
+    panel.style.removeProperty('--mobile-stage-start');
+    panel.querySelectorAll('.cp').forEach(button => {
+      button.removeAttribute('aria-hidden');
+      button.removeAttribute('tabindex');
+    });
+  }
+
+  function renderParchmentMap() {
+    const stages = mapStages();
+    $('#mapMarkers').innerHTML = stages.map((e, i) => {
+      const st = statut(e), locked = st === 'verrouille', p = parchmentPosition(e, i);
+      return `<button type="button" class="map-pin ${locked ? 'locked' : st}${p.y < 30 ? ' label-bas' : ''}" style="--map-x:${p.x}%;--map-y:${p.y}%" data-map-stage="${esc(e.id)}" aria-label="${i + 1}. ${esc(e.titre)} — ${esc(e.lieu || '')}">
+        <span class="map-pin-core" aria-hidden="true">${i + 1}</span>
+        <span class="map-pin-label">${esc(e.titre)}</span>
+      </button>`;
+    }).join('');
+    const selected = stages.find(e => e.id === selectedMapStage) || stages[0];
+    if (selected) selectStage(selected.id, false, true);
+  }
+
   function selectStage(id, fly, silent) {
     const e = DATA.etapes.find(x => x.id === id); if (!e) return;
-    document.querySelectorAll('.cp').forEach(b => b.classList.toggle('active', b.dataset.id === id));
-    document.querySelectorAll('.m2-mk').forEach(g => g.classList.toggle('active', g.dataset.id === id));
-    if (fly && MODE === '3d' && map && !isNaN(e.lat)) {
-      stopTour();
-      const zEtape = Math.min(16, Math.max(6, num(DATA.parametres.carte_zoom_etape) ?? 10.8));
-      map.flyTo({ center: [e.lng, e.lat], zoom: zEtape, pitch: Math.min(60, VIEW.pitch + 3), bearing: VIEW.bearing + 20, duration: 2400, essential: true });
-    }
+    selectedMapStage = id;
+    document.querySelectorAll('[data-map-stage]').forEach(b => {
+      const active = b.dataset.mapStage === id;
+      b.classList.toggle('active', active);
+      if (b.classList.contains('cp')) b.setAttribute('aria-pressed', String(active));
+    });
     if (silent) return;
     if (!isOpen(e)) toast(`🔒 ${e.titre} — ${e.indice || t('bientot')}`);
-    else toast(`📍 ${e.cp || ''} ${e.lieu || ''} — ${e.titre} · ${t('toast_tap')}`, 3000);
-    const btn = document.querySelector(`.cp[data-id="${CSS.escape(id)}"]`);
-    if (btn && btn.dataset.armed) { goTo(id); delete btn.dataset.armed; }
-    else if (btn) { document.querySelectorAll('.cp').forEach(b => delete b.dataset.armed); btn.dataset.armed = '1'; }
-  }
-
-  /* ---------- Mode carte 2D / 3D ---------- */
-  const WEBGL = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } })();
-  const LOW_END = (navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2);
-  let CAN_3D = WEBGL;
-  const MAPLIBRE = 'https://unpkg.com/maplibre-gl@4.7.1/dist/';
-  function loadMaplibre() {
-    if (window.maplibregl) return Promise.resolve();
-    if (mapLibPromise) return mapLibPromise;
-    mapLibPromise = new Promise((ok, ko) => {
-      const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = MAPLIBRE + 'maplibre-gl.css'; document.head.appendChild(css);
-      const s = document.createElement('script'); s.src = MAPLIBRE + 'maplibre-gl.js'; s.async = true;
-      s.onload = () => window.maplibregl ? ok() : ko(); s.onerror = ko; document.head.appendChild(s);
-    });
-    return mapLibPromise;
-  }
-  function ensure3D() {
-    if (MODE !== '3d' || map || !mapWanted || !DATA) return;
-    $('#map').classList.add('loading');
-    loadMaplibre().then(() => { $('#map').classList.remove('loading'); if (MODE === '3d' && !map) initMap(); })
-      .catch(() => { CAN_3D = false; $('#map').classList.remove('loading'); setMode('2d', true); });
-  }
-
-  function setMode(m, info) {
-    MODE = (m === '3d' && CAN_3D) ? '3d' : '2d';
-    const is3d = MODE === '3d';
-    $('#map').hidden = !is3d; $('#map2d').hidden = is3d;
-    $('#btnTour').hidden = !is3d; $('#btnReset').hidden = !is3d;
-    $('#btnMode').hidden = !CAN_3D;
-    $('#btnMode').textContent = is3d ? t('mode2d') : t('mode3d');
-    if (is3d) { stopTour(); if (!map) ensure3D(); else map.resize(); }
-    else { stopTour(); if (DATA) render2D(); if (info) toast(t('info2d'), 3500); }
-  }
-  function initModes() {
-    const saved = localStorage.getItem(MODE_KEY);
-    const start = !CAN_3D ? '2d' : (saved || (LOW_END ? '2d' : '3d'));
-    setMode(start, !CAN_3D);
-    let rz, lastW = innerWidth;
-    addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => {
-      if (MODE === '2d' && DATA && innerWidth !== lastW) { delete $('#map2d').dataset.ok; render2D(); } lastW = innerWidth; }, 250); });
-    /* La carte n'est préparée que lorsqu'on s'en approche (gain de plusieurs secondes au lancement) */
-    if ('IntersectionObserver' in window) {
-      const io = new IntersectionObserver(en => { if (en.some(x => x.isIntersecting)) { mapWanted = true; io.disconnect(); ensure3D(); } }, { rootMargin: '400px 0px' });
-      io.observe($('#parcours'));
-    } else { mapWanted = true; ensure3D(); }
-    $('#btnMode').addEventListener('click', () => {
-      const next = MODE === '3d' ? '2d' : '3d';
-      localStorage.setItem(MODE_KEY, next); setMode(next);
-    });
-  }
-
-  /* ---------- Carte 2D (secours, sans WebGL) : photo aérienne + parcours ---------- */
-  const TUILE = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/';
-  function render2D() {
-    const box = $('#map2d');
-    if (box.dataset.ok) return;
-    const Z = 11, W = 256 * Math.pow(2, Z);                       // coordonnées « pixels » Web Mercator au zoom 11
-    const X = lng => (lng + 180) / 360 * W;
-    const Y = lat => { const r = lat * Math.PI / 180; return (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * W; };
-    const pts = C.route.concat(DATA.etapes.filter(e => !isNaN(e.lat)).map(e => [e.lng, e.lat]));
-    const xs = pts.map(p => X(p[0])), ys = pts.map(p => Y(p[1]));
-    let x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-    const span = Math.max(x1 - x0, y1 - y0), pad = span * 0.12;
-    const wide = matchMedia('(min-width:821px)').matches;
-    x0 -= pad; y0 -= pad; y1 += pad; x1 += wide ? span * 0.62 : pad;   // place pour le panneau des étapes (ordinateur)
-    /* Cadre ajusté aux proportions de l'écran : la photo remplit tout, sans bande vide */
-    const bw = Math.max(280, box.clientWidth || 360), bh = Math.max(300, box.clientHeight || 460);
-    let vw = x1 - x0, vh = y1 - y0;
-    if (vw / vh < bw / bh) { const n = vh * bw / bh; x0 -= (n - vw) / 2; vw = n; } else { const n = vw * bh / bw; y0 -= (n - vh) / 2; vh = n; }
-    const u = vw / bw, fs = px => (px * u).toFixed(2);           // 1 px écran en unités de la carte
-    /* Tuiles satellite couvrant le cadre */
-    /* Niveau de détail adapté à l'écran (moins de tuiles = chargement plus léger) */
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    const dz = Math.max(0, Math.min(2, Math.floor(Math.log2(Math.max(1, 1.5 * u / dpr)))));
-    const tz = Z - dz, ts = 256 * Math.pow(2, dz);                // taille d'une tuile en unités de la carte
-    const t0x = Math.floor(x0 / ts), t1x = Math.floor((x0 + vw) / ts), t0y = Math.floor(y0 / ts), t1y = Math.floor((y0 + vh) / ts);
-    let tiles = '';
-    for (let tx = t0x; tx <= t1x; tx++) for (let ty = t0y; ty <= t1y; ty++)
-      tiles += `<image href="${TUILE}${tz}/${ty}/${tx}" x="${tx * ts}" y="${ty * ts}" width="${ts + 0.6}" height="${ts + 0.6}" preserveAspectRatio="none"/>`;
-    const line = arr => arr.map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join(' ');
-    const open = DATA.etapes.filter(isOpen), last = open[open.length - 1];
-    let cut = 0;
-    if (last && !isNaN(last.lat)) {
-      let best = Infinity;
-      C.route.forEach((p, i) => { const d = (p[0] - last.lng) ** 2 + (p[1] - last.lat) ** 2; if (d < best) { best = d; cut = i; } });
-      if (last === DATA.etapes[DATA.etapes.length - 1]) cut = C.route.length - 1;
-    }
-    const mbx = X(6.8652), mby = Y(45.8326);
-    const stacked = stackedIds();
-    const order = DATA.etapes.map((e, i) => ({ e, i })).filter(o => !isNaN(o.e.lat))
-      .sort((a, b) => (isOpen(a.e) - isOpen(b.e)) || (b.i - a.i)); // verrouillées dessous, étape 1 au-dessus
-    const mk = order.map(({ e, i }) => {
-      const st = statut(e), locked = st === 'verrouille';
-const dx = stacked.has(e.id) ? -10 * u : 0, dy = stacked.has(e.id) ? -3 * u : 0;   // superposé : à gauche
-      const x = X(e.lng) + dx, y = Y(e.lat) + dy, r = (locked ? 13 : 16) * u;
-      return `<g class="m2-mk ${locked ? 'locked' : st}" data-id="${esc(e.id)}" tabindex="0" role="button" aria-label="${esc(e.titre)}">
-        <circle cx="${x}" cy="${y}" r="${r}"/><text x="${x}" y="${y}" font-size="${fs(locked ? 11 : 14)}">${locked ? '🔒' : i + 1}</text>
-        <text class="m2-lbl" x="${x}" y="${locked ? y - r - 6 * u : y + r + 12 * u}" font-size="${fs(11)}" stroke-width="${fs(3)}">${esc(e.lieu || e.titre)}</text></g>`;
-    }).join('');
-    box.innerHTML = `<svg viewBox="${x0.toFixed(1)} ${y0.toFixed(1)} ${vw.toFixed(1)} ${vh.toFixed(1)}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Map 2D">
-      <g class="m2-photo">${tiles}</g>
-      <rect class="m2-voile" x="${x0}" y="${y0}" width="${vw}" height="${vh}"/>
-      <path d="M${mbx - 9 * u},${mby + 6 * u} L${mbx},${mby - 8 * u} L${mbx + 9 * u},${mby + 6 * u} Z" fill="rgba(255,255,255,.9)"/>
-      <text class="m2-summit" x="${mbx + 13 * u}" y="${mby + 4 * u}" font-size="${fs(11)}" stroke-width="${fs(3)}">Mont Blanc</text>
-      <path class="m2-glow" d="${line(C.route)}"/>
-      <path class="m2-route" d="${line(C.route)}"/>
-      ${cut > 0 ? `<path class="m2-done" d="${line(C.route.slice(0, cut + 1))}"/>` : ''}
-      ${mk}</svg><span class="m2-credit">${esc(t('imagerie'))}</span>`;
-    box.dataset.ok = '1';
-    if (box.dataset.ev) return;
-    box.dataset.ev = '1';
-    box.addEventListener('click', ev => { const g = ev.target.closest('.m2-mk'); if (g) selectStage(g.dataset.id, false); });
-    box.addEventListener('keydown', ev => {
-      const g = ev.target.closest('.m2-mk');
-      if (g && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); selectStage(g.dataset.id, false); }
-    });
-  }
-
-  /* ---------- Carte 3D ---------- */
-  function initMap() {
-    VIEW = computeView();
-    try {
-      map = new maplibregl.Map({
-        container: 'map',
-        center: VIEW.center, zoom: VIEW.zoom, pitch: VIEW.pitch, bearing: VIEW.bearing,
-        maxPitch: 80, attributionControl: { compact: true }, cooperativeGestures: matchMedia('(pointer:coarse)').matches,
-        style: {
-          version: 8,
-          sources: {
-            sat: { type: 'raster', tileSize: 256, maxzoom: 17,
-              tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
-              attribution: 'Imagerie © Esri, Maxar, Earthstar Geographics' },
-            dem: { type: 'raster-dem', encoding: 'terrarium', tileSize: 256, maxzoom: 14,
-              tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],
-              attribution: 'Relief © Mapzen / AWS Terrain Tiles' },
-            hs: { type: 'raster-dem', encoding: 'terrarium', tileSize: 256, maxzoom: 14,
-              tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'] }
-          },
-          layers: [
-            { id: 'bg', type: 'background', paint: { 'background-color': '#2b3a31' } },
-            { id: 'sat', type: 'raster', source: 'sat', paint: { 'raster-saturation': -0.15, 'raster-contrast': 0.08 } },
-            { id: 'hillshade', type: 'hillshade', source: 'hs', paint: { 'hillshade-exaggeration': 0.35, 'hillshade-shadow-color': '#1c2b22' } }
-          ],
-          terrain: { source: 'dem', exaggeration: VIEW.exaggeration }
-        }
-      });
-    } catch (e) { map = null; return setMode('2d', true); }
-    map.on('error', ev => { if (String(ev?.error?.message || '').includes('WebGL')) setMode('2d', true); });
-    map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'bottom-left');
-
-    map.on('load', () => {
-      map.jumpTo({ center: VIEW.center, zoom: VIEW.zoom, pitch: VIEW.pitch, bearing: VIEW.bearing });
-      if (pendingFly) { const id = pendingFly; pendingFly = null; setTimeout(() => selectStage(id, true, true), 900); }
-
-      const route = C.route;
-      const open = DATA.etapes.filter(isOpen), last = open[open.length - 1];
-      let cut = 0;
-      if (last && !isNaN(last.lat)) {
-        let best = Infinity;
-        route.forEach((p, i) => { const d = (p[0] - last.lng) ** 2 + (p[1] - last.lat) ** 2; if (d < best) { best = d; cut = i; } });
-        if (last === DATA.etapes[DATA.etapes.length - 1]) cut = route.length - 1;
-      }
-      map.addSource('route', { type: 'geojson', data: { type: 'Feature', geometry: { type: 'LineString', coordinates: route } } });
-      map.addSource('done', { type: 'geojson', data: { type: 'Feature', geometry: { type: 'LineString', coordinates: route.slice(0, cut + 1) } } });
-      map.addLayer({ id: 'route-glow', type: 'line', source: 'route', paint: { 'line-color': '#ffffff', 'line-width': 7, 'line-opacity': 0.18, 'line-blur': 2 } });
-      map.addLayer({ id: 'route', type: 'line', source: 'route', layout: { 'line-cap': 'round' }, paint: { 'line-color': '#ffffff', 'line-width': 2.5, 'line-dasharray': [1.5, 2] } });
-      if (cut > 0) map.addLayer({ id: 'done', type: 'line', source: 'done', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#e0b56e', 'line-width': 5 } });
-
-      const s = document.createElement('div'); s.className = 'summit'; s.innerHTML = '❄️ <span>Mont Blanc</span>';
-      new maplibregl.Marker({ element: s }).setLngLat([6.8652, 45.8326]).addTo(map);
-
-      /* Ordre d'empilement : verrouillées d'abord (dessous), puis ouvertes, étape 1 en dernier (dessus) */
-      const stacked = stackedIds();
-      DATA.etapes.map((e, i) => ({ e, i })).filter(o => !isNaN(o.e.lat) && !isNaN(o.e.lng))
-        .sort((a, b) => (isOpen(a.e) - isOpen(b.e)) || (b.i - a.i))
-        .forEach(({ e, i }) => {
-          const st = statut(e), locked = st === 'verrouille';
-          const el = document.createElement('div');
-          el.style.zIndex = String((locked ? 100 : 1000) - i);
-          const pin = document.createElement('div');
-          pin.className = 'marker ' + (locked ? 'locked' : st);
-          pin.innerHTML = `${locked ? '🔒' : i + 1}<span class="marker-label">${esc(e.lieu || e.titre)}</span>`;
-          pin.setAttribute('role', 'button'); pin.setAttribute('aria-label', e.titre); pin.tabIndex = 0;
-          el.appendChild(pin);
-          el.addEventListener('click', ev => { ev.stopPropagation(); selectStage(e.id, true); });
-          const opts = { element: el };
-if (stacked.has(e.id)) opts.offset = [-12, -3]; // marqueur superposé : toujours à gauche (décalage écran, quelle que soit l'orientation)
-          markers[e.id] = new maplibregl.Marker(opts).setLngLat([e.lng, e.lat]).addTo(map);
-        });
-    });
-    ['mousedown', 'touchstart', 'wheel'].forEach(ev => map.getCanvas().addEventListener(ev, stopTour, { passive: true }));
   }
 
   function announceNew() {
@@ -702,18 +761,10 @@ if (stacked.has(e.id)) opts.offset = [-12, -3]; // marqueur superposé : toujour
       const e = fresh[fresh.length - 1];
       setTimeout(() => toast(t('toast_new', { t: e.titre }), 5000), 1200);
       coachEvent('deblocage', { id: e.id, t: e.titre });
-      selectStage(e.id, false, true);
-      if (MODE === '3d') { if (map && map.loaded()) selectStage(e.id, true, true); else pendingFly = e.id; }
+      if (mapStages().some(x => x.id === e.id)) selectStage(e.id, false, true);
     }
     localStorage.setItem(SEEN_KEY, JSON.stringify(DATA.etapes.filter(isOpen).map(e => e.id)));
   }
-  function startTour() {
-    if (!map || MODE !== '3d') return; touring = true; $('#btnTour').classList.add('on');
-    const step = () => { if (!touring) return; map.setBearing(map.getBearing() + 0.08); tourRaf = requestAnimationFrame(step); };
-    step();
-  }
-  function stopTour() { touring = false; cancelAnimationFrame(tourRaf); $('#btnTour')?.classList.remove('on'); }
-
   /* ---------- Sections ---------- */
   function photosHtml(key) { const p = photos(key); return p.length ? `<div class="stage-photos">${p.map(u => imgTag(u)).join('')}</div>` : ''; }
   function linkHtml(e) { return e.lien_url ? `<p><a class="btn btn-ghost" href="${esc(e.lien_url)}" target="_blank" rel="noopener">${esc(e.lien_libelle || t('en_savoir'))} →</a></p>` : ''; }
@@ -800,12 +851,20 @@ if (stacked.has(e.id)) opts.offset = [-12, -3]; // marqueur superposé : toujour
       else { el.classList.add('q-pleine'); flush(); }
     });
     flush();
+    majPret(f);
+  }
+  /* V3.18.0 — bouton d'envoi mis en lumière dès que toutes les réponses obligatoires sont renseignées. */
+  function majPret(f) {
+    const btn = f.querySelector('button[type=submit]'); if (!btn) return;
+    const qs = formulaires()[f.dataset.type] || [], rep = lireReponses(f);
+    const ok = qs.length > 0 && qs.every(q => !q.obligatoire || !condOk(q.si, rep) || !vide(rep[q.id]));
+    btn.classList.toggle('pret', ok);
   }
   function initForms() {
     document.querySelectorAll('form.form').forEach(f => {
       majConditions(f);
       f.addEventListener('change', () => majConditions(f));
-      f.addEventListener('input', ev => { ev.target.closest('.q')?.classList.remove('q-err'); });
+      f.addEventListener('input', ev => { ev.target.closest('.q')?.classList.remove('q-err'); majPret(f); });
       f.addEventListener('submit', submitForm);
     });
   }
@@ -820,6 +879,36 @@ if (stacked.has(e.id)) opts.offset = [-12, -3]; // marqueur superposé : toujour
       ${x.lien ? `<a class="row-lien" href="${esc(x.lien)}" target="_blank" rel="noopener">${esc(t('voir_reserver'))}</a>` : '<span></span>'}
     </article>`).join('')}</div>`;
   }
+  function programmeData() {
+    const sheet = (DATA.programme || []).filter(x => x && x.titre && !String(x.titre).includes('[à compléter]'));
+    const base = sheet.length ? sheet : ((I18N[LANG] && I18N[LANG].programme_items) || I18N.fr.programme_items || []);
+    /* V3.20.0 — 7e étape fixe : le lieu du mariage, avec lien vers l'itinéraire. */
+    const L = C.programmeLieu || {};
+    if (L.actif === false || !L.lien) return base;
+    return base.concat([{ titre: t('lieu_titre'), description: t('lieu_desc'), lieuLien: L.lien }]);
+  }
+  function programmeEntryHtml(x, i) {
+     const time = x.heure ? `<span class="programme-time">${esc(x.heure)}</span>` : '';
+     const symbols = ['✦', '☀', '✓', '♥', '♫', '☕', '⌖'];
+     const number = String(i + 1).padStart(2, '0');
+     return `<article class="programme-entry programme-entry-${i + 1}${x.lieuLien ? ' programme-entry-lieu' : ''}" style="--programme-order:${i}">
+       <span class="programme-marker" aria-hidden="true"><span class="programme-symbol">${symbols[i] || '✦'}</span><small>${number}</small></span>
+       <div class="programme-entry-copy">${time}<h3>${esc(x.titre)}</h3>${x.lieu ? `<p class="programme-place">⌖ ${esc(x.lieu)}</p>` : ''}<div class="programme-description">${md(x.description || '')}</div>${x.lieuLien ? `<a class="programme-lieu-btn" href="${esc(x.lieuLien)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(t('lieu_aria'))}"><span class="pl-ico" aria-hidden="true">🧭</span>${esc(t('lieu_btn'))}<span aria-hidden="true">→</span></a>` : ''}</div>
+     </article>`;
+   }
+  function renderProgrammeIntro() {
+    const list = programmeData(), split = Math.ceil(list.length / 2);
+    $('#programmeCol1').innerHTML = list.slice(0, split).map((x, i) => programmeEntryHtml(x, i)).join('');
+    $('#programmeCol2').innerHTML = list.slice(split).map((x, i) => programmeEntryHtml(x, i + split)).join('');
+  }
+  function renderMemoryRibbon() {
+    const own = photos('bandeau');
+    const box = $('#souvenirs');
+    if (!box) return;
+    box.hidden = !own.length;
+    $('#memoryRibbonTrack').innerHTML = own.length ? stripTrack(own) : '';
+  }
+
   function programmeHtml() {
     const p = DATA.programme.filter(x => x.titre);
     if (!p.length) return '';
@@ -827,6 +916,10 @@ if (stacked.has(e.id)) opts.offset = [-12, -3]; // marqueur superposé : toujour
       <div class="tl-title">${esc(x.titre)}</div>${x.lieu ? `<div class="tl-place">📍 ${esc(x.lieu)}</div>` : ''}
       ${x.description ? `<div>${esc(x.description)}</div>` : ''}</li>`).join('')}</ol>`;
   }
+
+  const stagePageNav = () => "";
+  const ROMAN_CHAPTERS = ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
+  const chapterLabel = number => `${t('chapter')} ${ROMAN_CHAPTERS[number - 1] || number}`;
 
   function renderSections() {
     $('#sections').innerHTML = DATA.etapes.map((e, i) => {
@@ -845,17 +938,22 @@ if (stacked.has(e.id)) opts.offset = [-12, -3]; // marqueur superposé : toujour
         body += photosHtml(e.id) + linkHtml(e);
       }
       return `<section class="stage ${locked ? 'locked' : ''}${st === 'nouveau' ? ' is-new' : ''}" id="${esc(e.id)}">
-        <div class="stage-head">
-          <div class="stage-num">${locked ? '🔒' : i + 1}</div>
-          <div><div class="stage-cp">${esc(e.cp || '')}${e.lieu ? ' · ' + esc(e.lieu) : ''}${e.km !== '' && e.km != null ? ' · km ' + esc(e.km) : ''}${e.altitude ? ' · ' + esc(e.altitude) + ' m' : ''}</div>
-            <h2>${esc(e.titre)}</h2>${e.sous_titre ? `<p class="stage-sub">${esc(e.sous_titre)}</p>` : ''}</div>
+        <header class="stage-head">
+          <div class="stage-title-block">
+            <span class="eyebrow stage-chapter">${esc(chapterLabel(i + 3))}</span>
+            <h2>${esc(e.titre)}</h2>
+            ${e.sous_titre ? `<p class="stage-sub">${esc(e.sous_titre)}</p>` : ''}
+            <div class="stage-cp">${[e.cp, e.lieu, kmTxt(e)].filter(Boolean).map(esc).concat(dplusTxt(e) ? [`<span class="dplus">${esc(dplusTxt(e))}</span>`] : []).join(' · ')}</div>
+          </div>
           ${st === 'nouveau' ? `<span class="badge badge-coin" aria-hidden="true">${esc(t('nouveau'))}</span>` : ''}
-        </div>
+        </header>
         ${st === 'nouveau' ? `<span class="badge stage-new badge-inline">${esc(t('nouveau'))}</span>` : ''}
         <div class="stage-body">${body}</div>
+        ${stagePageNav(i)}
       </section>`;
     }).join('');
     initForms();
+    majDossardSection();
   }
 
   function hasGalerie() { return photos('galerie').length > 0; }
@@ -971,11 +1069,18 @@ if (stacked.has(e.id)) opts.offset = [-12, -3]; // marqueur superposé : toujour
 
   /* ---------- Navigation interne sans « #ancre » dans l'adresse ---------- */
   function goTo(id) {
-    if (id === 'top') return scrollTo({ top: 0, behavior: 'smooth' });
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
-  }
+     if (id === 'bookCover') { window.BroceliandeCover?.reopen(); return; }
+     if (id === 'top') return scrollTo({ top: 0, behavior: 'smooth' });
+     const target = document.getElementById(id); if (!target) return;
+     const navHeight = document.getElementById('nav')?.getBoundingClientRect().height || 0;
+     const breathingRoom = matchMedia('(max-width:600px)').matches ? 10 : 18;
+     const top = Math.max(0, target.getBoundingClientRect().top + scrollY - navHeight - breathingRoom);
+     scrollTo({ top, behavior: 'smooth' });
+   }
   function initAnchors() {
     document.addEventListener('click', ev => {
+      const coverButton = ev.target.closest('[data-book-cover]');
+      if (coverButton) { ev.preventDefault(); window.BroceliandeCover?.reopen(); return; }
       const a = ev.target.closest('a[href^="#"]'); if (!a) return;
       const id = a.getAttribute('href').slice(1); if (!id) return;
       ev.preventDefault(); goTo(id);
@@ -991,12 +1096,9 @@ if (stacked.has(e.id)) opts.offset = [-12, -3]; // marqueur superposé : toujour
       if (sig === DATA_SIG && !force) return false;
       if (maj && formulaireEnCours()) return false;    // l'invité remplit un formulaire : on ne touche à rien
       RAW = d; DATA_SIG = sig; DATA = prepare(JSON.parse(sig));
-    renderHero(); renderNav(); renderProgress(); renderPanel(); renderSections(); renderGalerie(); initScrollSpy(); initStrips();
+    renderCoverSettings(); renderHero(); renderProgrammeIntro(); renderMemoryRibbon(); renderNav(); renderProgress(); renderPanel(); renderParchmentMap(); renderSections(); renderGalerie(); initScrollSpy(); initStrips();
     appliquerCorrectionsPage(false);
-    delete $('#map2d').dataset.ok;
-    if (MODE === '2d') render2D();
-    if (map) { map.remove(); map = null; markers = {}; }
-    ensure3D();
+    motsComposesInsecables(); emojisDroits(); appliquerTypographieStudio(); ajusterLignes(); ajusterInscriptionCouverturePc();
     document.body.classList.remove('chargement');
     return true;
   }
@@ -1038,8 +1140,8 @@ if (stacked.has(e.id)) opts.offset = [-12, -3]; // marqueur superposé : toujour
     }
 
     /* ---------- Démarrage ---------- */
-  /* ---------- Coach la marmotte : AUCUN fichier Coach chargé au démarrage ----------
-     Le module (assets/coach/coach.js + coach.webp, ~85 Ko au total) n'est téléchargé qu'au moment
+  /* ---------- Coach Merlin : AUCUN fichier Coach chargé au démarrage ----------
+     Le module (assets/coach/coach.js + coach.webp) n'est téléchargé qu'au moment
      de la 1re apparition (25-50 s après l'ouverture, navigateur au repos) ou après une action de l'invité. */
   const T0 = performance.now();
   let coachProm = null, coachPlanifie = false, coachPending = null;
@@ -1050,7 +1152,8 @@ if (stacked.has(e.id)) opts.offset = [-12, -3]; // marqueur superposé : toujour
     return { active: b('active', d.active !== false), mobile: b('mobile', d.mobile !== false), evenements: b('evenements', d.evenements !== false),
       delaiMin: v('delai_min', d.delaiMin ?? 25), delaiMax: v('delai_max', d.delaiMax ?? 50),
       intervalleMin: v('intervalle_min', d.intervalleMin ?? 120), intervalleMax: v('intervalle_max', d.intervalleMax ?? 300),
-      maxVisite: v('max_visite', d.maxVisite ?? 3), taillePc: v('taille_pc', d.taillePc ?? 230), tailleMobile: v('taille_mobile', d.tailleMobile ?? 160) };
+      maxVisite: v('max_visite', d.maxVisite ?? 3), taillePc: v('taille_pc', d.taillePc ?? 230), tailleMobile: v('taille_mobile', d.tailleMobile ?? 160),
+      textePc: typoValeur('coach','pc'), texteTablette: typoValeur('coach','tablette'), texteMobile: typoValeur('coach','mobile') };
   }
   const coachParam = () => new URLSearchParams(location.search).get('coach');
   const coachOff = () => localStorage.getItem('utmb_coach_off') === '1';
@@ -1076,6 +1179,13 @@ if (stacked.has(e.id)) opts.offset = [-12, -3]; // marqueur superposé : toujour
   }
   const auRepos = fn => ('requestIdleCallback' in window) ? requestIdleCallback(fn, { timeout: 4000 }) : setTimeout(fn, 300);
   const alea = (a, b) => (a + Math.random() * Math.max(0, b - a)) * 1000;
+  /* V3.15.0 — Coach n'apparaît jamais pendant le prologue de Merlin.
+     S'il devait apparaître pendant celui-ci, il attend la fin du prologue + le délai indiqué. */
+  function apresPrologue(fn, delaiMs) {
+    const P = window.BroceliandePrologue;
+    if (!P || !P.enCours()) return fn();
+    addEventListener('broceliande:prologue-fin', () => setTimeout(fn, delaiMs || 0), { once: true });
+  }
   function planifierCoach() {
     majCoachToggle();
     if (coachParam() === 'demo') {                       // contrôle qualité : les 7 animations à la suite
@@ -1086,10 +1196,10 @@ if (stacked.has(e.id)) opts.offset = [-12, -3]; // marqueur superposé : toujour
     const cfg = coachCfg();
     if (!coachPossible(cfg)) return;
     coachPlanifie = true;
-    setTimeout(() => auRepos(() => chargerCoach().then(m => {
+    setTimeout(() => apresPrologue(() => auRepos(() => chargerCoach().then(m => {
       if (coachPending) { const p = coachPending; coachPending = null; m.evenement(p.type, p.info); m.start(alea(cfg.intervalleMin, cfg.intervalleMax) / 1000); }
       else m.start();
-    }).catch(() => {})), alea(cfg.delaiMin, cfg.delaiMax));
+    }).catch(() => {})), alea(cfg.delaiMin, cfg.delaiMax)), alea(cfg.delaiMin, cfg.delaiMax));
   }
   function coachEvent(type, info) {
     const cfg = coachCfg();
@@ -1097,15 +1207,20 @@ if (stacked.has(e.id)) opts.offset = [-12, -3]; // marqueur superposé : toujour
     const age = performance.now() - T0;
     /* Pendant les 15 premières secondes : l'événement attend la 1re apparition programmée (aucun chargement au démarrage) */
     if (age < 15000 && !coachProm) { coachPending = { type, info }; return; }
-    auRepos(() => chargerCoach().then(m => m.evenement(type, info)).catch(() => {}));
+    apresPrologue(() => auRepos(() => chargerCoach().then(m => m.evenement(type, info)).catch(() => {})), 4000);
   }
   function majCoachToggle() {
     const btn = $('#coachToggle'); if (!btn) return;
     const cfg = coachCfg();
     btn.hidden = !cfg.active || matchMedia('(prefers-reduced-motion: reduce)').matches;
     btn.textContent = t(coachOff() ? 'coach_on' : 'coach_off');
+    const emb = $('#coachEmbeter');
+    if (emb) { emb.hidden = btn.hidden; emb.textContent = t('coach_embeter'); }
   }
   function initCoachToggle() {
+    /* V3.18.0 — « Embêter le coach » : une animation tirée au sort, même si Coach est masqué. */
+    const emb = $('#coachEmbeter');
+    if (emb) emb.addEventListener('click', () => { chargerCoach().then(m => m.embeter && m.embeter()).catch(() => {}); });
     const btn = $('#coachToggle'); if (!btn) return;
     btn.addEventListener('click', () => {
       if (coachOff()) {
@@ -1129,12 +1244,36 @@ if (stacked.has(e.id)) opts.offset = [-12, -3]; // marqueur superposé : toujour
     applyStaticI18n();
     renderHeroInstant();                              // titres + compte à rebours tout de suite
     initInstall(); initLightbox(); initAnchors(); initCoachToggle();
+    const mobileQuery = matchMedia('(max-width:600px)');
+    const refreshMobileStageWindow = () => updateMobileStageWindow(false);
+    if (mobileQuery.addEventListener) mobileQuery.addEventListener('change', refreshMobileStageWindow);
+    else if (mobileQuery.addListener) mobileQuery.addListener(refreshMobileStageWindow);
     const nav = $('#nav'), upd = () => nav.classList.toggle('scrolled', scrollY > 60);
     addEventListener('scroll', upd, { passive: true }); upd();
-    $('#cpPanel').addEventListener('click', ev => { const b = ev.target.closest('.cp'); if (b) selectStage(b.dataset.id, true); });
-    $('#btnTour').addEventListener('click', () => touring ? stopTour() : startTour());
-    $('#btnReset').addEventListener('click', () => { stopTour(); map && VIEW && map.flyTo({ center: VIEW.center, zoom: VIEW.zoom, pitch: VIEW.pitch, bearing: VIEW.bearing, duration: 2200 }); });
-    initModes();
+    addEventListener('resize', programmerTypographie, { passive: true });
+    /* V3.17.0 — Liste → carte : l'étape est sélectionnée sur la carte ; si la carte n'est pas
+       entièrement visible (mobile), la page défile jusqu'à elle. Carte → section : la pastille
+       est mise en évidence puis la page descend jusqu'à la section (même verrouillée). */
+    $('#parcours').addEventListener('click', ev => {
+      const stage = ev.target.closest('[data-map-stage]');
+      if (stage) {
+        const id = stage.dataset.mapStage, reduit = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        selectStage(id, false, true);
+        if (stage.closest('#mapMarkers')) { setTimeout(() => goTo(id), reduit ? 0 : 160); return; }
+        const carte = document.getElementById('parchmentMap');
+        if (!carte) return;
+        const r = carte.getBoundingClientRect(), navH = document.getElementById('nav')?.getBoundingClientRect().height || 0;
+        if (r.top >= navH - 2 && r.bottom <= innerHeight + 2) return;            // carte déjà à l'écran (PC)
+        setTimeout(() => {
+          const marge = (innerHeight - navH - r.height) / 2;                     // carte centrée si elle tient à l'écran
+          const top = r.top + scrollY - navH - Math.max(8, marge);
+          scrollTo({ top: Math.max(0, top), behavior: reduit ? 'auto' : 'smooth' });
+        }, reduit ? 0 : 120);
+        return;
+      }
+      const open = ev.target.closest('[data-map-go]');
+      if (open) goTo(open.dataset.mapGo);
+    });
 
     const cache = readCache();                         // permet aussi de corriger immédiatement l'écran d'accès
     if (cache) activerCorrections(cache.corrections || []);
@@ -1152,4 +1291,3 @@ if (stacked.has(e.id)) opts.offset = [-12, -3]; // marqueur superposé : toujour
   }
   start();
 })();
-

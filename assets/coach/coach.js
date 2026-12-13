@@ -1,13 +1,16 @@
-/* UTMB — Coach la marmotte (V2.4.2)
+/* BROCÉLIANDE — Coach Merlin (moteur d'animation V2.4.2 préservé, visuel V3.11.0)
+   V3.17.0 : le défilement n'écourte plus l'apparition (Merlin reste à sa place à l'écran
+   et repart à la fin de son animation) ; il ne part plus vite que si l'invité commence à écrire.
+   Bulle sur une seule ligne, émoji compris ; sinon, l'émoji reste collé au dernier mot.
    Module chargé À LA DEMANDE uniquement (jamais au démarrage de la page) par app.js.
-   1 seule image (coach.webp, ~60 Ko) + animations Web Animations API (transform / opacity).
+   1 seule image (coach.webp) + animations Web Animations API (transform / opacity).
    7 animations : coucou, jumelles, montre, ravito (aléatoires) + dossard, deblocage, matos (événements). */
 (() => {
   'use strict';
   if (window.UTMB_COACH) return;
   const BASE = (document.currentScript && document.currentScript.src.replace(/coach\.js.*$/, '')) || 'assets/coach/';
-  const IMG = BASE + 'coach.webp?v=2.4.2';
-  const RATIO = 315 / 560;                       // largeur / hauteur de coach.webp
+  const IMG = BASE + 'coach.webp?v=3.11.0';
+  const RATIO = 1024 / 1536;                     // largeur / hauteur du Merlin fourni
   const VUES_KEY = 'utmb_coach_vues', OFF_KEY = 'utmb_coach_off';
 
   /* ---------- Pancartes FR / IT / ES ---------- */
@@ -19,14 +22,16 @@
           dossard: ['Bienvenue dans la course ! 🏅', 'Bienvenue dans la course ! Dossard n° {n} 🏅'],
           deblocage: ['Nouveau passage débloqué ! 🔓', 'Nouveau passage débloqué : {t} ! 🔓'],
           matos: ['N\'oublie pas de vérifier ton matos ! 🎒'],
+          embeter: ['Quoi encore ?! 😤', 'J\'ai pas l\'impression que tu sois prêt… 🤨', 'Tu crois que ton dossard va courir tout seul ? 🏃', 'Hé ! Je suis en pleine sieste de récup ! 😴'],
           voir: 'Voir', masquer: 'Masquer Coach' },
     it: { coucou: ['Ciao! 👋', 'Ciao a tutti! 👋', 'Ancora qui? Anch\'io! 😄'],
           jumelles: ['Vi tengo d\'occhio 👀', 'Marie e Lorenzo vi tengono d\'occhio 👀', 'Cerco il prossimo ristoro… 🔭'],
           montre: ['Il cronometro corre, avanti! ⏱️', 'Coraggio, il traguardo si avvicina!', 'Dai, teniamo il ritmo! 💪'],
           ravito: ['Ristoro in arrivo! 💧', 'Ricordati di bere! 💧', 'Un sorso e si riparte! 🧃'],
-          dossard: ['Benvenuti in gara! 🏅', 'Benvenuti in gara! Pettorale n° {n} 🏅'],
+          dossard: ['Benvenuti in gara! 🏅', 'Benvenuti in gara! Pettorale n. {n} 🏅'],
           deblocage: ['Nuovo passaggio sbloccato! 🔓', 'Nuovo passaggio sbloccato: {t}! 🔓'],
           matos: ['Non dimenticare di controllare l\'attrezzatura! 🎒'],
+          embeter: ['Che c\'è ancora?! 😤', 'Non mi sembri molto pronto… 🤨', 'Pensi che il pettorale corra da solo? 🏃', 'Ehi! Sono in pieno pisolino di recupero! 😴'],
           voir: 'Vedi', masquer: 'Nascondi Coach' },
     es: { coucou: ['¡Hola! 👋', '¡Hola a todos! 👋', '¿Siguen ahí? ¡Yo también! 😄'],
           jumelles: ['Los tengo vigilados 👀', 'Marie y Lorenzo los están vigilando 👀', 'Busco el próximo avituallamiento… 🔭'],
@@ -35,6 +40,7 @@
           dossard: ['¡Bienvenidos a la carrera! 🏅', '¡Bienvenidos a la carrera! Dorsal n.º {n} 🏅'],
           deblocage: ['¡Nuevo punto desbloqueado! 🔓', '¡Nuevo punto desbloqueado: {t}! 🔓'],
           matos: ['¡No olvides revisar tu equipo! 🎒'],
+          embeter: ['¡¿Qué pasa ahora?! 😤', 'No te veo muy listo… 🤨', '¿Crees que el dorsal va a correr solo? 🏃', '¡Oye! ¡Estoy en plena siesta de recuperación! 😴'],
           voir: 'Ver', masquer: 'Ocultar Coach' }
   };
 
@@ -47,8 +53,15 @@
     ravito:    { cote: 'any',    duree: 3800 },
     dossard:   { cote: 'bas',    duree: 4600 },
     deblocage: { cote: 'any',    duree: 4600 },
-    matos:     { cote: 'bas',    duree: 4200 }
+    matos:     { cote: 'bas',    duree: 4200 },
+    /* V3.18.0 — « Embêter le coach » (bouton du pied de page) : un message par animation */
+    agace:     { cote: 'any',    duree: 3400 },
+    impatient: { cote: 'gauche', duree: 3600 },
+    sursaut:   { cote: 'bas',    duree: 3600 },
+    boude:     { cote: 'any',    duree: 3900 }
   };
+  const EMBETER = ['agace', 'impatient', 'sursaut', 'boude'];          // même ordre que TXT.*.embeter
+  let dernierEmbet = -1;
   const ALEATOIRES = ['coucou', 'jumelles', 'montre', 'ravito'];
 
   let ctx = null, stage = null, anchor = null, busy = false, current = null, timer = null, lastKind = '';
@@ -72,16 +85,18 @@
 .coach-body img{transform-origin:50% 100%;width:100%;height:100%;display:block;pointer-events:auto;cursor:pointer;user-select:none;-webkit-user-drag:none;
   filter:drop-shadow(0 10px 14px rgba(20,30,24,.38)) drop-shadow(0 2px 3px rgba(0,0,0,.25))}
 .coach-shadow{position:absolute;left:18%;right:18%;bottom:-2%;height:6%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.35),transparent);filter:blur(2px)}
-.coach-bubble{position:absolute;pointer-events:auto;width:max-content;max-width:min(250px,64vw);background:#fffdf8;color:#24382c;font:700 .92rem/1.3 'Inter',system-ui,sans-serif;
-  padding:.6rem .8rem;border-radius:16px;border:2px solid #24382c;box-shadow:0 10px 24px -10px rgba(0,0,0,.45);opacity:0;white-space:normal}
+.coach-bubble{position:absolute;pointer-events:auto;width:max-content;max-width:calc(100vw - 16px);background:#fffdf8;color:#24382c;font:700 var(--coach-bubble-font-size,.92rem)/1.3 'Inter',system-ui,sans-serif;
+  padding:.6rem .8rem;border-radius:16px;border:2px solid #24382c;box-shadow:0 10px 24px -10px rgba(0,0,0,.45);opacity:0;white-space:nowrap}
+.coach-bubble.cb-2l{white-space:normal;max-width:min(300px,calc(100vw - 16px));text-wrap:balance}
+.coach-bubble .cb-t{hyphens:none;word-break:normal;overflow-wrap:normal}
 .coach-bubble::after{content:"";position:absolute;bottom:-9px;width:14px;height:14px;background:#fffdf8;border-right:2px solid #24382c;border-bottom:2px solid #24382c;transform:rotate(45deg)}
 .coach-bubble.q-g::after{left:18px}.coach-bubble.q-d::after{right:18px}
-.coach-bubble .cb-go{display:inline-block;margin-top:.35rem;font:700 .8rem 'Inter',sans-serif;color:#fff;background:#b08d57;border:0;border-radius:999px;padding:.3rem .7rem;cursor:pointer}
+.coach-bubble .cb-go{display:inline-block;margin-top:.35rem;font:700 var(--coach-button-font-size,.8rem) 'Inter',sans-serif;color:#fff;background:#b08d57;border:0;border-radius:999px;padding:.3rem .7rem;cursor:pointer}
 .coach-bubble .cb-x{position:absolute;top:-10px;right:-10px;width:22px;height:22px;border-radius:50%;border:2px solid #24382c;background:#fff;color:#24382c;font:700 12px/1 sans-serif;cursor:pointer;display:grid;place-items:center;padding:0}
 .coach-bubble .cb-x:focus-visible,.coach-bubble .cb-go:focus-visible{outline:3px solid #c9a66b;outline-offset:2px}
 .coach-confetti{position:absolute;width:8px;height:12px;border-radius:2px;pointer-events:none}
 .coach-nudge{display:inline-block;transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
-@media (max-width:820px){.coach-bubble{font-size:.82rem;padding:.5rem .65rem}}`;
+@media (max-width:820px){.coach-bubble{font-size:var(--coach-bubble-font-size,.82rem);padding:.5rem .65rem}}`;
     document.head.appendChild(s);
   }
 
@@ -104,16 +119,23 @@
     addEventListener('scroll', suivreScroll, { passive: true });
   }
 
-  /* Coach perché sur un titre suit le défilement ; s'il sort de l'écran, il s'en va */
+  /* V3.17.0 — Le défilement ne déplace plus Merlin et ne le fait plus partir : il reste à sa place
+     à l'écran jusqu'à la fin de son animation. Seul effet : s'il était appuyé sur un titre,
+     le titre est relâché dès que la page défile (le titre s'éloigne, Merlin reste). */
   function suivreScroll() {
     if (!current || scrollRaf) return;
     scrollRaf = requestAnimationFrame(() => {
       scrollRaf = null;
-      if (!current) return;
-      const dy = scrollY - scrollBase;
-      anchor.style.transform = `translate3d(0,${(-dy).toFixed(1)}px,0)`;
-      if (Math.abs(dy) > innerHeight * 0.45) partir(true);
+      if (current && perchEl && Math.abs(scrollY - scrollBase) > 12) pousserTitre(current, false);
     });
+  }
+  /* Texte de bulle : espaces insécables avant la ponctuation française et avant l'émoji final,
+     pour que l'émoji ne se retrouve jamais seul sur une ligne. */
+  function texteBulle(t) {
+    return String(t)
+      .replace(/ ([!?:;»])/g, '\u00A0$1')
+      .replace(/« /g, '«\u00A0')
+      .replace(/\s+((?:\p{Extended_Pictographic}|\uFE0F|\u200D)+)\s*$/u, '\u00A0$1');
   }
 
   /* ---------- Conditions d'apparition ---------- */
@@ -145,7 +167,7 @@
     let cote = a.cote === 'any' ? (Math.random() < 0.5 ? 'gauche' : 'droite') : a.cote;
     const el = document.createElement('div'); el.className = 'coach';
     el.style.width = W + 'px'; el.style.height = H + 'px';
-    el.innerHTML = `<div class="coach-shadow"></div><div class="coach-body"><div class="coach-gest"><img src="${IMG}" alt="Coach" draggable="false"></div></div>`;
+    el.innerHTML = `<div class="coach-shadow"></div><div class="coach-body"><div class="coach-gest"><img src="${IMG}" alt="Coach Merlin" draggable="false"></div></div>`;
     /* Position */
     perchEl = null;
     let x, y;
@@ -173,7 +195,7 @@
     b.className = 'coach-bubble ' + (cote === 'droite' ? 'q-d' : 'q-g');
     b.setAttribute('role', 'status');
     b.innerHTML = `<span class="cb-t"></span><button type="button" class="cb-x" aria-label="${T().masquer}" title="${T().masquer}">✕</button>`;
-    b.querySelector('.cb-t').textContent = texte;
+    b.querySelector('.cb-t').textContent = texteBulle(texte);
     if (opts && opts.go) {
       const g = document.createElement('button'); g.type = 'button'; g.className = 'cb-go'; g.textContent = T().voir + ' →';
       g.addEventListener('click', () => { opts.go(); partir(); });
@@ -186,7 +208,10 @@
   }
 
   function placerBulle(c) {
-    const b = c.b, bw = b.offsetWidth || 200, bh = b.offsetHeight || 50;
+    const b = c.b;
+    b.classList.remove('cb-2l');
+    if (b.offsetWidth > innerWidth - 16) b.classList.add('cb-2l');          // ne tient pas : 2 lignes, émoji collé au dernier mot
+    const bw = b.offsetWidth || 200, bh = b.offsetHeight || 50;
     let left = c.cote === 'droite' ? c.W * 0.25 - bw : c.W * 0.6;      // bulle toujours côté écran
     if (c.cote === 'bas') left = c.W * 0.62;
     let top = -bh - 6 + c.H * 0.06;
@@ -262,6 +287,20 @@
       case 'deblocage': // pointe le contenu : penché vers l'écran + cadenas qui s'ouvre
         return img.animate([R(0), R(-lean * 0.9), R(-lean * 0.3), R(-lean * 0.9), R(0)].map(t => ({ transform: t })),
           { duration: 1700, easing: 'ease-in-out' });
+      case 'agace':    // secoue la tête, agacé
+        return img.animate([0, -7, 7, -7, 7, -5, 5, 0].map(v => ({ transform: `translateX(${v}px) rotate(${v / 3}deg)` })),
+          { duration: 750, iterations: 2, easing: 'ease-in-out' });
+      case 'impatient': // trépigne
+        return img.animate([0, -9, 0, -9, 0, -9, 0, -9, 0].map(v => ({ transform: `translateY(${v}px)` })), { duration: 1500, easing: 'ease-in-out' });
+      case 'sursaut':  // bondit de surprise
+        return img.animate([
+          { transform: 'translateY(0) scale(1,1)' }, { transform: 'translateY(0) scale(1.08,.9)', offset: .12 },
+          { transform: 'translateY(-58px) scale(.94,1.07)', offset: .38 }, { transform: 'translateY(0) scale(1.08,.9)', offset: .7 },
+          { transform: 'translateY(0) scale(1,1)' }], { duration: 1100, easing: 'ease-in-out' });
+      case 'boude':    // tourne le dos, vexé, puis revient
+        return img.animate([
+          { transform: 'scaleX(1)' }, { transform: 'scaleX(-1)', offset: .15 }, { transform: 'scaleX(-1) rotate(4deg)', offset: .45 },
+          { transform: 'scaleX(-1) rotate(-2deg)', offset: .8 }, { transform: 'scaleX(1)' }], { duration: 2300, easing: 'ease-in-out' });
       case 'matos':    // fouille son sac : petites secousses
         return img.animate([R(0), R(3), R(-3), R(3), R(-3), R(0)].map(t => ({ transform: t })), { duration: 1400, easing: 'ease-in-out', delay: 300 });
     }
@@ -287,7 +326,7 @@
   function pousserTitre(c, on) {
     if (!perchEl) return;
     if (on) { perchEl.classList.add('coach-nudge'); perchEl.style.transform = `translateX(${c.cote === 'gauche' ? 6 : -6}px)`; }
-    else { perchEl.style.transform = ''; const el = perchEl; setTimeout(() => el.classList.remove('coach-nudge'), 400); }
+    else { perchEl.style.transform = ''; const el = perchEl; perchEl = null; setTimeout(() => el.classList.remove('coach-nudge'), 400); }
   }
 
   /* ---------- Lecture d'une animation ---------- */
@@ -295,6 +334,7 @@
   async function jouer(kind, texte, opts) {
     if (busy) {
       if (!(opts && opts.prioritaire)) return false;
+      if (current && EMBETER.includes(current.kind) && EMBETER.includes(kind)) return false;   // clics répétés : une seule à la fois
       if (current && ALEATOIRES.includes(current.kind)) await partir(true);   // un événement interrompt une apparition aléatoire
       while (busy) await attendre(150);                                       // …mais attend la fin d'un autre événement
     }
@@ -354,7 +394,17 @@
   let file = Promise.resolve();
   function evt(type, info) { return window.UTMB_COACH._evt(type, info); }
   window.UTMB_COACH = {
-    init(c) { ctx = c; if (!stage) build(); },
+    init(c) {
+      ctx = c; if (!stage) build();
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+      const largeur = innerWidth <= 600 ? 'mobile' : innerWidth <= 1024 ? 'tablette' : 'pc';
+      const pct = largeur === 'mobile' ? Number(ctx.cfg.texteMobile || 100) : largeur === 'tablette' ? Number(ctx.cfg.texteTablette || 100) : Number(ctx.cfg.textePc || 100);
+      if (Math.abs(pct - 100) > .001) {
+        const base = largeur === 'mobile' ? .82 : .92;
+        stage.style.setProperty('--coach-bubble-font-size', (base * rem * pct / 100).toFixed(2) + 'px');
+        stage.style.setProperty('--coach-button-font-size', (.8 * rem * pct / 100).toFixed(2) + 'px');
+      }
+    },
     /* Première apparition aléatoire (déjà temporisée par app.js), puis suivantes */
     start(sec) { if (sec) planifier(sec); else tour(); },
     /* Événements : dossard / deblocage / matos */
@@ -378,7 +428,12 @@
     },
     /* Bouton du pied de page : réactivation = coucou immédiat */
     coucou() { return jouer('coucou', pick(T().coucou), { force: true, prioritaire: true }); },
+    /* V3.18.0 — bouton « Embêter le coach » : animation tirée au sort (jamais deux fois la même d'affilée) */
+    embeter() {
+      let i; do { i = Math.floor(Math.random() * EMBETER.length); } while (i === dernierEmbet && EMBETER.length > 1);
+      dernierEmbet = i;
+      return jouer(EMBETER[i], T().embeter[i], { force: true, prioritaire: true, libre: true });
+    },
     masquer() { if (current) partir(true); clearTimeout(timer); }
   };
 })();
-

@@ -4,33 +4,352 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#24382c">
-  <title>U.T.M.B. — Ultra Trail du Mariage Bossi</title>
+  <meta name="theme-color" content="#071c14">
+  <title>UTMB WEDDING SERIES — BROCÉLIANDE</title>
   <!-- Appli (écran d'accueil) -->
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="M&amp;L">
-  <meta name="application-name" content="M&amp;L">
+  <meta name="apple-mobile-web-app-title" content="BROCÉLIANDE">
+  <meta name="application-name" content="BROCÉLIANDE">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <!-- Polices chargées sans bloquer l'affichage -->
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;600;700;800&family=Cinzel+Decorative:wght@400;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800;900&family=Oswald:wght@500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
   <!-- Connexions anticipées : données (Apps Script) et carte (chargée seulement à l'approche) -->
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://script.googleusercontent.com">
   <link rel="dns-prefetch" href="https://unpkg.com">
-  <link rel="stylesheet" href="style.css?v=2.4.2">
+  <link rel="stylesheet" href="style.css?v=3.22.0">
+
+  <!-- V3.11.0 — couverture responsive, Studio et entrée cinématique -->
+  <style id="cover-v350">
+    .book-cover-screen {
+      --cover-zoom: 1;
+      --cover-zoom-mobile: 1;
+      --cover-title-x: 52.5%;
+      --cover-title-y: 67.5%;
+      --cover-title-x-mobile: 52.5%;
+      --cover-title-y-mobile: 74%;
+      --cover-title-size: 22px;
+      --cover-title-size-mobile: 16px;
+      --cover-image-x: 50%;
+      --cover-image-y: 50%;
+      --cover-image-x-mobile: 50%;
+      --cover-image-y-mobile: 50%;
+      --cover-countdown-x: 50%;
+      --cover-countdown-bottom: 16px;
+      --cover-countdown-scale: 1;
+      --cover-countdown-x-mobile: 50%;
+      --cover-countdown-bottom-mobile: 11.52px;
+      --cover-countdown-scale-mobile: 1;
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: grid;
+      place-items: center;
+      width: 100vw;
+      height: 100svh;
+      min-height: 100vh;
+      overflow: hidden;
+      margin: 0;
+      padding: 0;
+      background: #030906;
+      perspective: 1800px;
+      isolation: isolate;
+      opacity: 1;
+      transition: background-color .34s ease;
+    }
+    .book-cover-screen::before {
+      content: "";
+      position: absolute;
+      inset: -2rem;
+      z-index: -2;
+      background: url("assets/cover/cover-main-v333.png") center/cover no-repeat;
+      filter: blur(13px) brightness(.48) saturate(.82);
+      transform: scale(1.08);
+    }
+    .book-cover-screen::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 48%, transparent 24%, rgba(1,10,7,.52) 100%);
+      transition: background .7s ease;
+    }
+    .book-cover-hit {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      overflow: hidden;
+      cursor: pointer;
+      color: inherit;
+      background: transparent;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .book-cover-hit:focus-visible { outline: 2px solid #d7aa5b; outline-offset: -5px; }
+    .book-cover-art {
+      position: relative;
+      display: block;
+      width: 100vw;
+      height: 100svh;
+      max-width: none;
+      max-height: none;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      transform-origin: 8% 50%;
+      container-type: inline-size;
+      transform-style: preserve-3d;
+      transition: transform .66s cubic-bezier(.16,.76,.2,1), opacity .54s ease .08s, filter .58s ease;
+    }
+    .book-cover-visual,
+    .book-cover-picture {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .book-cover-visual {
+      transform: scale(var(--cover-zoom, 1));
+      transform-origin: 50% 50%;
+      transition: transform .3s ease;
+    }
+    .book-cover-picture { overflow: hidden; }
+    .book-cover-picture img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      object-fit: cover;
+      object-position: var(--cover-image-x, 50%) var(--cover-image-y, 50%);
+      transform: none;
+      filter: none;
+    }
+    .cover-inscription-localized {
+      position: absolute;
+      z-index: 2;
+      left: var(--cover-title-x, 52.5%);
+      top: var(--cover-title-y, 67.5%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+      width: min(92vw, 1000px);
+      max-width: none;
+      margin: 0;
+      padding: 0 clamp(28px, 4vw, 72px);
+      overflow: visible;
+      transform: translate(-50%, -50%);
+      white-space: nowrap;
+      text-align: center;
+      pointer-events: none;
+      font-family: "Cinzel Decorative", "Cinzel", Georgia, serif;
+      font-size: var(--cover-title-size, 22px);
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: .01em;
+      text-transform: uppercase;
+      color: #c49a53;
+      -webkit-text-fill-color: transparent;
+      -webkit-text-stroke: .22px #5e3a16;
+      background: linear-gradient(105deg,#8e642d 0%,#c49a53 35%,#f5dda0 49%,#c49a53 63%,#8e642d 100%);
+      background-size: 260% 100%;
+      background-clip: text;
+      -webkit-background-clip: text;
+      filter: drop-shadow(0 1px 0 rgba(44,25,8,.78));
+      text-shadow: none;
+      animation: cover-inscription-shimmer 3.4s ease-in-out infinite;
+    }
+    @keyframes cover-inscription-shimmer {
+      0%,28% { background-position: 100% 50%; }
+      62%,100% { background-position: -100% 50%; }
+    }
+    .book-cover-screen.is-opening { pointer-events: none; opacity: 1; background-color: #000; }
+    .book-cover-screen.is-opening::after { background: rgba(0,0,0,1); }
+    .book-cover-screen.is-opening .book-cover-art {
+      transform: scale(1.48) translateZ(150px);
+      transform-origin: 50% 50%;
+      filter: brightness(.04) blur(3px);
+      opacity: 0;
+    }
+
+    @media (max-width: 600px) {
+         /* Mobile : visuel vertical V2 fourni, affiché en plein écran sans déformation. */
+       .book-cover-screen {
+          padding: 0;
+          background: #020805;
+       }
+       .book-cover-screen::before { display: none; }
+       .book-cover-screen::after { background: radial-gradient(circle at 50% 48%, transparent 42%, rgba(0,0,0,.38) 100%); }
+       .book-cover-art {
+          width: 100vw;
+          height: 100svh;
+          aspect-ratio: auto;
+          max-width: none;
+          max-height: none;
+          overflow: hidden;
+          filter: none;
+         box-shadow: none;
+       }
+       .book-cover-visual { transform: scale(var(--cover-zoom-mobile, 1)); }
+        .book-cover-picture { overflow: hidden; }
+        .book-cover-picture img { object-fit: cover; object-position: var(--cover-image-x-mobile, 50%) var(--cover-image-y-mobile, 50%); }
+       .cover-inscription-localized {
+         left: var(--cover-title-x-mobile, 57.5%);
+         top: var(--cover-title-y-mobile, 74%);
+         width: 63%;
+         max-width: none;
+         padding: 0;
+          font-size: var(--cover-title-size-mobile, 16px);
+         letter-spacing: 0;
+       }
+     }
+    @media (prefers-reduced-motion: reduce) {
+      .book-cover-screen, .book-cover-art, .book-cover-visual { transition: none; }
+      .book-cover-screen.is-opening { opacity: 0; }
+      .book-cover-screen.is-opening .book-cover-art { transform: none; opacity: 1; filter: none; }
+    }
+  </style>
+
+  <!-- V3.14.0 — cadrage plein écran + modèle ancré sur l'image (profils paysage/portrait).
+       Les valeurs sont centralisées dans config.js > coverAnchors ; réglage visuel : ?reglage=1 -->
+  <style id="cover-anchored-v3131">
+    html,body{width:100%;max-width:100%;overflow-x:hidden}
+    body.book-closed{margin:0!important;background:#03100b!important}
+    .book-cover-screen{
+      position:fixed!important;inset:0!important;width:100%!important;max-width:100%!important;
+      height:100vh!important;height:100dvh!important;min-height:100vh!important;min-height:100dvh!important;
+      margin:0!important;padding:0!important;overflow:hidden!important;place-items:stretch!important;
+      background:#03100b!important;isolation:isolate;
+    }
+    /* Le flou de fond a été supprimé : il provoquait un voile supérieur sur iOS. */
+    .book-cover-screen::before{display:none!important;content:none!important;filter:none!important}
+    .book-cover-screen::after{
+      content:""!important;display:block!important;position:absolute!important;inset:0!important;z-index:1!important;
+      pointer-events:none!important;background:radial-gradient(circle at 50% 48%,transparent 50%,rgba(0,7,4,.18) 100%)!important;
+      filter:none!important;-webkit-filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+    }
+    .book-cover-hit{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;overflow:hidden!important;place-items:stretch!important}
+    .book-cover-art{
+      position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;
+      margin:0!important;padding:0!important;overflow:hidden!important;aspect-ratio:auto!important;box-shadow:none!important;
+      transform:none!important;filter:none!important;-webkit-filter:none!important;container-type:normal!important;
+    }
+    /* Le cadre dépasse toujours le viewport dans les deux axes : aucune bande noire possible. */
+    .book-cover-visual{
+      position:absolute!important;z-index:0!important;left:var(--cover-frame-x,50%)!important;top:var(--cover-frame-y,50%)!important;
+      width:max(100vw,calc(100dvh * var(--cover-art-ratio,1.5)))!important;
+      height:max(100dvh,calc(100vw / var(--cover-art-ratio,1.5)))!important;
+      max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;
+      transform:translate(-50%,-50%) scale(var(--cover-frame-zoom,1.01))!important;
+      transform-origin:50% 50%!important;overflow:visible!important;container-type:inline-size!important;
+      transition:transform .22s ease!important;filter:none!important;-webkit-filter:none!important;
+    }
+    .book-cover-picture{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;overflow:hidden!important}
+    .book-cover-picture img{
+      display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;
+      object-fit:fill!important;object-position:center!important;transform:none!important;
+      filter:none!important;-webkit-filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+    }
+    .cover-inscription-localized{
+      position:absolute!important;z-index:3!important;left:var(--cover-title-x,53.6%)!important;top:var(--cover-title-y,68.5%)!important;
+      width:var(--cover-title-width,72cqw)!important;max-width:none!important;padding:0!important;margin:0!important;
+      transform:translate(-50%,-50%)!important;font-size:var(--cover-title-size,1.88cqw)!important;
+      line-height:1!important;white-space:nowrap!important;overflow:visible!important;
+      filter:drop-shadow(0 1px 0 rgba(44,25,8,.78))!important;
+    }
+    /* V3.14.0 — chrono ancré : sa largeur est un % de l'image et TOUT le bloc
+       (textes, marges, arrondis) est proportionnel à cette largeur. */
+    .cover-countdown{
+      --cc-w:min(var(--cover-countdown-width,27cqw),calc(100vw - 1rem));
+      position:absolute!important;z-index:4!important;left:var(--cover-countdown-x,53%)!important;top:var(--cover-countdown-y,86.7%)!important;bottom:auto!important;
+      width:var(--cc-w)!important;max-width:none!important;box-sizing:border-box!important;
+      font-size:calc(var(--cc-w) * .0423)!important;
+      transform:translate(-50%,-50%)!important;transform-origin:50% 50%!important;
+      padding:.42em .6em .48em!important;gap:.25em!important;border:1px solid rgba(227,195,123,.92)!important;
+      outline:1px solid rgba(184,139,69,.78)!important;outline-offset:.14em!important;border-radius:.77em!important;
+      background:linear-gradient(145deg,rgba(5,29,20,.94),rgba(12,54,39,.91))!important;
+      box-shadow:0 .6em 1.45em rgba(0,0,0,.42),inset 0 0 0 1px rgba(255,244,208,.16)!important;
+      backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+    }
+    .cover-countdown-label{font-size:max(6px,.42em)!important;letter-spacing:.20em!important}
+    .cover-countdown-grid{gap:.14em!important}
+    .cover-countdown-grid>span{padding:.09em .26em!important}
+    .cover-countdown-grid strong{font-size:1em!important}
+    .cover-countdown-grid small{font-size:max(6px,.39em)!important;margin-top:.18em!important}
+    .book-cover-screen.is-opening .book-cover-art{
+      transform:scale(1.48)!important;transform-origin:50% 50%!important;opacity:0!important;
+      filter:brightness(.04)!important;-webkit-filter:brightness(.04)!important;
+    }
+    @media(max-width:600px){
+      .book-cover-screen::after{background:linear-gradient(180deg,rgba(0,8,5,.03),rgba(0,8,5,.10))!important}
+      .nav{background:#062219!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;filter:none!important;-webkit-filter:none!important}
+      .nav *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+      .cover-inscription-localized{filter:none!important;-webkit-filter:none!important}
+    }
+    @media(prefers-reduced-motion:reduce){.book-cover-visual{transition:none!important}}
+  </style>
+  <!-- V3.16.0 — ouverture du grimoire : zoom prononcé vers le sigle BROCÉLIANDE + montée de brume, puis noir.
+       Centre du zoom calculé par cover.js (config.js > coverTransition). Aucun flou (voile iOS). -->
+  <style id="cover-transition-v316">
+    .book-cover-screen.is-opening{background:#000!important}
+    .book-cover-screen.is-opening .book-cover-art{
+      transform:none!important;filter:none!important;-webkit-filter:none!important;opacity:1!important;
+      transition:none!important;transform-origin:var(--zoom-ox,50%) var(--zoom-oy,45%)!important;
+      animation:cover-zoom-sigle var(--zoom-duree,1.6s) cubic-bezier(.55,.02,.3,1) forwards;will-change:scale;
+    }
+    @keyframes cover-zoom-sigle{from{scale:1}to{scale:var(--zoom-fin,4)}}
+    .book-cover-screen.is-opening .cover-countdown{opacity:0!important;transition:opacity .25s ease!important}
+    .cover-brume{position:absolute;inset:0;z-index:8;pointer-events:none;overflow:hidden}
+    .cover-brume i{position:absolute;display:block;opacity:0}
+    /* Brume de forêt : blanc légèrement verdâtre, en nappes qui montent depuis le bas. */
+    .cover-brume .cb-1{inset:-20% -30%;
+      background:radial-gradient(60% 45% at 30% 80%,rgba(226,238,228,.85),rgba(226,238,228,0) 70%),
+                 radial-gradient(55% 40% at 75% 85%,rgba(214,231,219,.8),rgba(214,231,219,0) 70%);
+      animation:cover-brume-a var(--zoom-duree,1.6s) ease-out forwards}
+    .cover-brume .cb-2{inset:-25% -35%;
+      background:radial-gradient(50% 38% at 60% 55%,rgba(236,244,238,.75),rgba(236,244,238,0) 70%),
+                 radial-gradient(45% 35% at 20% 40%,rgba(220,234,224,.6),rgba(220,234,224,0) 70%);
+      animation:cover-brume-b var(--zoom-duree,1.6s) ease-in-out forwards}
+    .cover-brume .cb-3{inset:0;background:radial-gradient(circle at var(--zoom-ox,50%) var(--zoom-oy,45%),rgba(244,248,244,.9),rgba(230,240,233,.7) 45%,rgba(205,222,210,.55));
+      animation:cover-brume-c var(--zoom-duree,1.6s) ease-in forwards}
+    .cover-brume .cb-noir{inset:0;background:#000;animation:cover-noir var(--zoom-duree,1.6s) ease-in forwards}
+    @keyframes cover-brume-a{0%{opacity:0;transform:translate3d(0,18%,0) scale(1)}55%{opacity:.9}100%{opacity:.95;transform:translate3d(-4%,-6%,0) scale(1.25)}}
+    @keyframes cover-brume-b{0%,10%{opacity:0;transform:translate3d(0,22%,0) scale(1.1)}60%{opacity:.85}100%{opacity:.9;transform:translate3d(5%,-4%,0) scale(1.35)}}
+    @keyframes cover-brume-c{0%,30%{opacity:0}72%{opacity:.92}100%{opacity:1}}
+    @keyframes cover-noir{0%,68%{opacity:0}100%{opacity:1}}
+    /* V3.19.0 — « Réduire les animations » (réglage d'accessibilité iOS/Android) : version douce,
+       sans zoom ni mouvement — brume en fondu puis noir. Les sélecteurs #bookCover l'emportent
+       sur la règle générale de style.css qui coupe toutes les animations. */
+    @media (prefers-reduced-motion:reduce){
+      #bookCover.book-cover-screen.is-opening{opacity:1!important}
+      #bookCover.is-opening .book-cover-art{animation:none!important}
+      #bookCover .cover-brume .cb-1{animation:cover-brume-doux var(--zoom-duree,1.3s) ease-out forwards!important}
+      #bookCover .cover-brume .cb-2{display:none}
+      #bookCover .cover-brume .cb-3{animation:cover-brume-c var(--zoom-duree,1.3s) ease-in forwards!important}
+      #bookCover .cover-brume .cb-noir{animation:cover-noir var(--zoom-duree,1.3s) ease-in forwards!important}
+    }
+    @keyframes cover-brume-doux{0%{opacity:0}60%{opacity:.85}100%{opacity:.9}}
+  </style>
 </head>
-<body class="chargement">
+<body class="chargement book-closed">
 
   <!-- Porte d'accès (si code activé) -->
   <div id="gate" class="gate" hidden>
     <form id="gateForm" class="gate-card" autocomplete="off">
-      <div class="gate-badge">U.T.M.B.</div>
+      <div class="gate-badge">UTMB WEDDING SERIES</div>
       <div class="lang lang-gate" data-lang-switch></div>
       <h2 data-i18n="gate_titre">Zone d'accès coureurs</h2>
       <p data-i18n="gate_texte">Saisissez le code figurant sur votre faire-part.</p>
@@ -44,26 +363,64 @@
   <header class="nav" id="nav">
     <div class="nav-brand">
       <div class="nav-row">
-        <a href="#top" class="nav-logo">U·T·M·B</a>
+        <a href="#programme" class="nav-logo nav-logo-broceliande" aria-label="BROCÉLIANDE — accueil">
+          <span class="nav-logo-main">BROCÉLIANDE</span>
+          <span class="nav-logo-stack"><strong>ULTRA TRAIL DU MARIAGE BOSSI</strong></span>
+        </a>
         <div class="lang" data-lang-switch role="group" aria-label="Langue / Lingua / Idioma"></div>
+        <!-- V3.20.0 — « Installer l'appli » juste à droite des drapeaux -->
+        <button type="button" class="btn-install" id="btnInstall" hidden><span class="bi-ico" aria-hidden="true">📲</span><span class="bi-txt" data-i18n="installer_court">Installer l'appli</span></button>
       </div>
     </div>
     <div class="nav-right">
-      <button type="button" class="btn-install" id="btnInstall" hidden><span class="bi-ico" aria-hidden="true">📲</span><span class="bi-txt" data-i18n="installer_court">Installer l'appli</span></button>
       <nav id="navLinks" class="nav-links" aria-label="Sections"></nav>
     </div>
   </header>
 
+  <!-- Couverture photoréaliste : visuel conservé, inscription HTML identique en FR/IT/ES. -->
+  <section class="book-cover-screen" id="bookCover" aria-label="Couverture du grimoire BROCÉLIANDE" data-i18n-aria="cover_section_aria">
+    <button type="button" class="book-cover-hit" id="bookCoverOpen" aria-controls="programme" data-i18n-aria="cover_aria">
+      <span class="book-cover-art">
+        <span class="book-cover-visual">
+          <picture class="book-cover-picture" aria-hidden="true">
+            <source media="(orientation: portrait)" srcset="assets/cover/Accueil_Mobile_Reference_V2.0.jpg">
+             <img src="assets/cover/cover-main-v333.png" width="1536" height="1024" alt="" decoding="sync" fetchpriority="high">
+          </picture>
+          <span class="cover-inscription-localized" data-i18n="cover_enter">ENTREZ DANS LA LÉGENDE</span>
+          <span class="cover-countdown" id="coverCountdown" role="timer" aria-live="off" hidden>
+          <span class="cover-countdown-label" data-i18n="countdown_label">Avant le grand départ</span>
+          <span class="cover-countdown-grid">
+            <span><strong id="ccJ">0</strong><small data-i18n="jours">jours</small></span>
+            <span><strong id="ccH">00</strong><small data-i18n="heures">heures</small></span>
+            <span><strong id="ccM">00</strong><small data-i18n="min">min</small></span>
+            <span><strong id="ccS">00</strong><small data-i18n="sec">sec</small></span>
+          </span>
+          </span>
+        </span>
+        <span class="sr-only" data-i18n="cover_hint">Ouvrir le grimoire</span>
+      </span>
+    </button>
+  </section>
+
   <!-- Accueil -->
-  <section class="hero" id="top">
+  <section class="hero" id="top" hidden aria-hidden="true">
     <div class="hero-bg" id="heroBg"></div>
     <div class="hero-veil"></div>
     <div class="hero-content">
       <div class="hero-copy">
         <p class="hero-kicker" id="heroLieu"></p>
-        <h1 class="hero-title" id="heroTitre">U.T.M.B.</h1>
-        <p class="hero-sub" id="heroSousTitre">Ultra Trail du Mariage Bossi</p>
+        <div class="series-lockup" aria-label="UTMB Wedding Series">
+          <span class="series-utmb">UTMB</span>
+          <span class="series-stack"><strong>WEDDING SERIES</strong></span>
+        </div>
+        <picture class="hero-brand" aria-hidden="true">
+          <source srcset="assets/brand/logo-broceliande-nature.webp" type="image/webp">
+          <img class="hero-brand-logo" src="assets/brand/logo-broceliande-nature.png" alt="" width="1536" height="1024" decoding="async" fetchpriority="high">
+        </picture>
+        <h1 class="sr-only" id="heroTitre">BROCÉLIANDE</h1>
+        <p class="sr-only" id="heroSousTitre">Ultra Trail du Mariage Bossi</p>
         <p class="hero-names" id="heroPrenoms"></p>
+        <p class="hero-date" id="heroDate"></p>
         <div class="hero-panels" aria-label="Informations avant le départ">
           <div class="chrono" id="chrono" hidden>
             <div><span id="cJ">0</span><small data-i18n="jours">jours</small></div>
@@ -86,42 +443,82 @@
             </div>
           </div>
         </div>
-        <p class="hero-date" id="heroDate"></p>
       </div>
     </div>
     <a href="#parcours" class="btn btn-gold btn-lg hero-cta" data-i18n="cta">Prendre le départ ↓</a>
     <div class="dossard" id="dossard" hidden>
-      <div class="dossard-top" data-i18n="dossard_top">U.T.M.B. · Finisher en devenir</div>
+      <div class="dossard-top" data-i18n="dossard_top">UTMB WEDDING SERIES · Finisher en devenir</div>
       <div class="dossard-num" id="dossardNum">000</div>
       <div class="dossard-name" id="dossardName"></div>
     </div>
   </section>
 
   <!-- Mot d'accueil + bandeau photos -->
-  <section class="intro">
+  <section class="intro" hidden aria-hidden="true">
     <p id="introMessage" class="intro-message"></p>
     <div class="strip" id="strip" hidden><div class="strip-track" id="stripTrack"></div></div>
   </section>
 
-  <!-- Parcours 3D / 2D -->
-  <section class="parcours" id="parcours">
-    <div class="section-head">
-      <span class="eyebrow" data-i18n="parcours_eyebrow">Le parcours</span>
-      <h2 data-i18n="parcours_titre">Carnet de course</h2>
-      <div class="progress">
-        <div class="progress-bar"><span id="progressFill"></span></div>
-        <p id="progressText"></p>
-      </div>
-    </div>
-    <div class="map-wrap">
-      <div id="map" class="map" role="region" aria-label="Map 3D"></div>
-      <div id="map2d" class="map map2d" role="region" aria-label="Map 2D" hidden></div>
-      <div class="map-tools">
-        <button type="button" class="chip" id="btnTour" data-i18n="survol">⟳ Survol</button>
-        <button type="button" class="chip" id="btnReset" data-i18n="ensemble">⌂ Vue d'ensemble</button>
-        <button type="button" class="chip" id="btnMode">🗺️ 2D</button>
-      </div>
-      <aside class="cp-panel" id="cpPanel"></aside>
+  <!-- Programme — frise visuelle, deux colonnes PC/tablette et une seule page continue mobile -->
+   <section class="programme-grimoire ancient-page-section" id="programme" aria-labelledby="programmeTitle">
+     <div class="programme-book programme-panel">
+       <header class="programme-heading">
+         <span class="eyebrow" data-i18n="programme_chapter">Chapitre I</span>
+         <h2 id="programmeTitle" data-i18n="programme_title">Préface</h2>
+         <p data-i18n="programme_intro">Le déroulé du week-end, consigné dans le carnet de course.</p>
+       </header>
+       <div class="programme-timeline" aria-label="Les sept moments du week-end" data-i18n-aria="programme_aria">
+         <div class="programme-list" id="programmeCol1"></div>
+         <div class="programme-list" id="programmeCol2"></div>
+       </div>
+     </div>
+   </section>
+
+   <!-- Bandeau de photos : alimenté par le dossier « bandeau » du système existant. -->
+  <section class="memory-ribbon" id="souvenirs" hidden aria-labelledby="memoryRibbonTitle">
+    <div class="memory-ribbon-heading">
+       <h2 id="memoryRibbonTitle" data-i18n="memory_title">SOUVENIRS DE ROUTE</h2>
+     </div>
+    <div class="strip memory-strip"><div class="strip-track" id="memoryRibbonTrack"></div></div>
+  </section>
+
+  <!-- Parcours — double page de grimoire + carte fictive interactive -->
+  <section class="parcours parcours-grimoire" id="parcours">
+    <div class="parcours-book" role="region" aria-labelledby="parcoursTitle">
+      <article class="book-page parcours-folio parcours-folio-index">
+        <div class="folio-ornament folio-ornament-tl" aria-hidden="true"></div>
+        <div class="folio-ornament folio-ornament-br" aria-hidden="true"></div>
+        <header class="parcours-heading">
+          <span class="eyebrow" data-i18n="parcours_chapter">Chapitre II</span>
+          <h2 id="parcoursTitle" data-i18n="parcours_titre">Le Parcours</h2>
+          <p class="parcours-lead" data-i18n="parcours_intro">Touchez une étape pour la situer sur la carte, puis sa pastille pour vous y rendre.</p>
+        </header>
+        <div class="progress parcours-progress">
+          <div class="progress-bar"><span id="progressFill"></span></div>
+          <p id="progressText"></p>
+        </div>
+        <h3 class="stage-index-title" data-i18n="parcours_legend">Les cinq haltes du parcours</h3>
+        <div class="mobile-stage-window" id="mobileStageWindow"><nav class="cp-panel stage-index" id="cpPanel" aria-label="Étapes du parcours" data-i18n-aria="stages_aria"></nav></div>
+        <span class="folio-number" aria-hidden="true">III</span>
+      </article>
+
+      <article class="book-page parcours-folio parcours-folio-map">
+        <div class="folio-ornament folio-ornament-tr" aria-hidden="true"></div>
+        <div class="folio-ornament folio-ornament-bl" aria-hidden="true"></div>
+        <header class="parchment-map-heading">
+          <span class="map-kicker">BROCÉLIANDE</span>
+          <h3 data-i18n="map_title">Terres de légendes</h3>
+        </header>
+        <div class="parchment-map-figure" id="parchmentMap" role="group" aria-label="Carte interactive du parcours de Brocéliande" data-i18n-aria="map_aria">
+          <picture>
+            <source srcset="assets/map/carte-broceliande.webp" type="image/webp">
+            <img src="assets/map/carte-broceliande-source.png" alt="Carte parchemin des Terres de légendes" data-i18n-alt="map_alt" width="1536" height="1024" loading="lazy" decoding="async">
+          </picture>
+          <div class="map-markers" id="mapMarkers"></div>
+        </div>
+        <p class="map-hint" data-i18n="map_hint">Touchez une pastille pour rejoindre l’étape.</p>
+        <span class="folio-number" aria-hidden="true">IV</span>
+      </article>
     </div>
   </section>
 
@@ -137,9 +534,10 @@
     <div class="grid" id="galerieGrid"></div>
   </section>
 
-  <footer class="footer">
-    <p>U.T.M.B. · Ultra Trail du Mariage Bossi</p>
-    <p class="footer-small" id="footerVersion"></p>
+  <footer class="footer" id="footer">
+    <p><strong>UTMB WEDDING SERIES</strong> · Ultra Trail du Mariage Bossi</p>
+    <p class="footer-disclaimer" data-i18n="footer_disclaimer">Création privée et parodique — sans affiliation ni partenariat avec UTMB® World Series.</p>
+    <button type="button" class="coach-toggle coach-embeter" id="coachEmbeter" hidden></button>
     <button type="button" class="coach-toggle" id="coachToggle" hidden></button>
   </footer>
 
@@ -167,10 +565,11 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="cles.js?v=2.4.2"></script>
-  <script src="config.js?v=2.4.2"></script>
-  <script src="i18n.js?v=2.4.2"></script>
-  <script src="app.js?v=2.4.2"></script>
+  <script src="cles.js?v=3.22.0"></script>
+  <script src="config.js?v=3.22.0"></script>
+  <script src="i18n.js?v=3.22.0"></script>
+  <script src="prologue.js?v=3.22.0"></script>
+  <script src="cover.js?v=3.22.0"></script>
+  <script src="app.js?v=3.22.0"></script>
 </body>
 </html>
-

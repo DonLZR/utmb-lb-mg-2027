@@ -412,3 +412,1581 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.1;margin:0}
 .coach-toggle:hover{opacity:1}
 .coach-toggle:focus-visible{outline:2px solid var(--gold-2);outline-offset:2px}
 
+
+/* =====================================================================
+   V3.0.0 — BROCÉLIANDE / UTMB WEDDING SERIES
+   Couche d'identité ciblée. Les composants, breakpoints et animations
+   de la V2.4.2 restent en place ; seuls les tokens et habillages changent.
+   ===================================================================== */
+:root{
+  --forest:#0b3b2e; --forest-2:#145443; --moss:#3f725e; --sage:#aac3b4;
+  --cream:#f5efe4; --linen:#ebe2d2; --sand:#dcccb8;
+  --gold:var(--brand-rose-granite,#cc9790); --gold-2:var(--brand-rose-light,#e0bbb5); --slate:#0f2b46; --slate-2:#173c5f;
+  --ink:#10241e; --muted:#66706b; --shadow:0 18px 42px -18px rgba(6,31,24,.42);
+  --race:'Montserrat','Oswald','Arial Narrow',sans-serif;
+}
+body{background-color:var(--cream);background-image:
+  linear-gradient(135deg,rgba(15,43,70,.035) 25%,transparent 25%) 0 0/62px 62px,
+  linear-gradient(315deg,rgb(var(--brand-rose-granite-rgb,204 151 144)/.035) 25%,transparent 25%) 0 0/62px 62px,
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600' viewBox='0 0 600 600'%3E%3Cg fill='none' stroke='%230b3b2e' stroke-opacity='.07' stroke-width='1.2'%3E%3Cpath d='M-20 420c80-60 140-40 210-90s120-140 220-120 150 90 210 70'/%3E%3Cpath d='M-20 450c90-55 150-30 220-80s130-130 220-105 140 85 200 65'/%3E%3C/g%3E%3C/svg%3E")}
+.nav{background:linear-gradient(90deg,rgba(8,35,28,.94),rgba(15,43,70,.93));border-bottom-color:rgba(245,239,228,.13)}
+.nav-logo{display:inline-flex;align-items:center;gap:.55rem;letter-spacing:0;color:#fff;line-height:.8}
+.nav-logo-main{font:900 1.55rem/1 var(--race);letter-spacing:-.035em;transform:skew(-5deg)}
+.nav-logo-stack{display:grid;gap:.12rem;border-left:1px solid rgba(255,255,255,.45);padding-left:.55rem;text-align:left}
+.nav-logo-stack strong{font:800 .66rem/.85 var(--race);letter-spacing:.08em;color:#fff}
+.nav-logo-stack small{font:700 .43rem/.85 var(--race);letter-spacing:.2em;color:var(--gold-2);opacity:.78}
+.hero{background:linear-gradient(160deg,var(--slate),var(--forest))}
+.hero-veil{background:
+  linear-gradient(118deg,rgba(7,30,25,.76) 0%,rgba(7,30,25,.18) 50%,rgba(15,43,70,.58) 100%),
+  linear-gradient(180deg,rgba(5,20,17,.30) 0%,rgba(5,20,17,.08) 44%,rgba(5,20,17,.82) 100%)}
+.hero-veil::after{content:"";position:absolute;inset:0;opacity:.18;background:
+  repeating-linear-gradient(128deg,transparent 0 72px,rgba(245,239,228,.18) 72px 88px,transparent 88px 144px);clip-path:polygon(0 0,42% 0,15% 100%,0 100%)}
+.series-lockup{display:inline-flex;align-items:center;gap:.85rem;margin:0 auto 1.05rem;color:#fff;filter:drop-shadow(0 8px 16px rgba(0,0,0,.25))}
+.series-utmb{font:900 clamp(3.7rem,9vw,7.2rem)/.72 var(--race);letter-spacing:-.055em;transform:skew(-5deg)}
+.series-stack{display:grid;gap:.26rem;text-align:left;border-left:2px solid rgba(255,255,255,.7);padding-left:.85rem}
+.series-stack strong{font:900 clamp(.82rem,1.55vw,1.3rem)/.92 var(--race);letter-spacing:.08em;background:var(--gold);padding:.24rem .42rem .18rem;color:#fff;white-space:nowrap}
+.series-stack small{font:800 clamp(.54rem,1vw,.75rem)/1 var(--race);letter-spacing:.25em;color:var(--cream);opacity:.72;white-space:nowrap}
+.hero-title{font-family:var(--race);font-size:clamp(3.7rem,9vw,8.4rem);font-weight:900;letter-spacing:.018em;line-height:.78;text-transform:uppercase;text-shadow:0 5px 26px rgba(0,0,0,.34)}
+.hero-sub{font-family:var(--serif);font-style:italic;letter-spacing:.015em;color:var(--cream)}
+.chrono,.alti,.dossard{border-color:rgba(245,239,228,.26);background:linear-gradient(145deg,rgba(9,39,31,.78),rgba(15,43,70,.72));box-shadow:0 18px 40px -18px rgba(0,0,0,.62)}
+.btn-gold{background:var(--gold);box-shadow:0 12px 28px -10px rgb(var(--brand-rose-granite-rgb,204 151 144)/.78)}
+.btn-gold:hover{background:var(--brand-rose-dark,#a96f69)}
+.parcours{background:linear-gradient(150deg,#082e25 0%,#0f2b46 72%,#153f55 100%)}
+.parcours::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.18;background:repeating-linear-gradient(135deg,transparent 0 70px,rgba(245,239,228,.13) 70px 86px,transparent 86px 140px)}
+.map-wrap{border-color:rgba(245,239,228,.16);box-shadow:0 30px 70px -30px rgba(0,0,0,.75)}
+.map-edition{position:absolute;z-index:5;left:1rem;top:1rem;display:grid;padding:.55rem .78rem;background:rgba(7,31,25,.80);border:1px solid rgba(245,239,228,.28);border-left:4px solid var(--gold);backdrop-filter:blur(9px);color:#fff;pointer-events:none}
+.map-edition span{font:900 1rem/.95 var(--race);letter-spacing:.1em}
+.map-edition small{font:700 .54rem/1.2 var(--race);letter-spacing:.14em;color:var(--cream);opacity:.74}
+.marker:not(.locked){background:var(--gold);border-color:#fff}.marker.nouveau{box-shadow:0 0 0 7px rgb(var(--brand-rose-granite-rgb,204 151 144)/.22),0 10px 25px rgba(0,0,0,.35)}
+.broceliande-label{color:#fff;background:rgba(8,46,37,.90);border-color:rgba(245,239,228,.72)}
+.eyebrow{color:var(--gold)}
+.progress-bar span{background:linear-gradient(90deg,var(--gold),var(--brand-rose-light,#e0bbb5))}
+.footer{background:linear-gradient(135deg,#082e25,#0f2b46)}
+.footer-disclaimer{max-width:680px;margin:.25rem auto;color:rgba(245,239,228,.62);font-size:.72rem}
+@media (max-width:820px){
+  .hero-content{padding-top:6.8rem}
+  .series-lockup{margin-bottom:.9rem}.series-utmb{font-size:clamp(3.25rem,14vw,5.5rem)}
+  .series-stack strong{font-size:.72rem}.series-stack small{font-size:.48rem}
+  .hero-title{font-size:clamp(3.3rem,16vw,6rem)}
+  .map-edition{left:.75rem;top:.75rem}
+}
+@media (max-width:420px){
+  .nav-logo-stack small{display:none}
+  .series-stack{gap:.18rem;padding-left:.6rem}.series-stack strong{font-size:.62rem}.series-stack small{font-size:.42rem;letter-spacing:.16em}
+}
+
+/* Correctifs QA V3 : lisibilité sur fond sombre, cohabitation badge/outils et largeur mobile. */
+.parcours .section-head h2{color:var(--cream);text-shadow:0 6px 20px rgba(0,0,0,.22)}
+.parcours .progress p{color:rgba(245,239,228,.72)}
+.map-edition{left:2rem}
+.map-tools{top:5rem}
+@media (max-width:820px){
+  .hero-title{font-size:clamp(2.75rem,12vw,5rem);letter-spacing:0}
+  .map-edition{left:1.6rem}
+  .map-tools{top:5rem}
+}
+@media (max-width:420px){
+  .hero-title{font-size:clamp(2.55rem,12vw,3.2rem)}
+}
+
+
+/* =====================================================================
+   V3.1.0 — identité du logo validé, sans reconstruction des composants
+   ===================================================================== */
+:root{
+  /* Palette officielle extraite du logo maître Logo_BROCELIANDE - by UTMB.webp. */
+  --brand-forest-deep:#0c1f1b;       /* vert forêt profond */
+  --brand-cream:#f4f0e9;            /* crème / blanc cassé */
+  --brand-rose-granite:#cc9790;      /* rose granit exact du cartouche et du soleil */
+  --brand-rose-granite-rgb:204 151 144;
+  --brand-slate:#303930;             /* bleu-vert ardoise du fond */
+  --brand-rose-light:#e0bbb5;
+  --brand-rose-dark:#a96f69;
+  --forest:var(--brand-forest-deep);
+  --cream:var(--brand-cream);
+  --slate:var(--brand-slate);
+  --gold:var(--brand-rose-granite);
+  --gold-2:var(--brand-rose-light);
+  --race:'Montserrat','Oswald','Arial Narrow',sans-serif;
+}
+.sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+h1,h2,h3,.cp-title,.tl-title,.stage-num,.section-head h2{font-family:var(--race);letter-spacing:-.018em}
+.nav-logo-stack{gap:0}.nav-logo-stack strong{font-family:var(--race);letter-spacing:.075em}
+.hero-copy{max-width:1040px}
+.hero-brand{display:block;width:min(94vw,930px);max-height:min(47svh,470px);margin:-.35rem auto .15rem;filter:drop-shadow(0 12px 24px rgba(0,0,0,.24));pointer-events:none}
+.hero-brand-logo{width:100%;height:min(47svh,470px);object-fit:contain;margin:auto}
+.btn-gold{background:var(--brand-rose-granite);box-shadow:0 12px 28px -10px rgb(var(--brand-rose-granite-rgb)/.72)}
+.btn-gold:hover{background:var(--brand-rose-dark)}
+.marker:not(.locked),.m2-mk:not(.locked) circle,.cp-num{background:var(--brand-rose-granite)}
+.marker.nouveau{box-shadow:0 0 0 7px rgb(var(--brand-rose-granite-rgb)/.22),0 10px 25px rgba(0,0,0,.35)}
+@media (max-width:820px){
+  .hero-brand{width:min(98vw,760px);max-height:min(39svh,390px);margin:-.2rem auto 0}
+  .hero-brand-logo{height:min(39svh,390px)}
+}
+@media (max-width:420px){
+  .hero-content{padding-top:4.8rem}
+  .hero-brand{width:104vw;max-height:34svh;margin:-.45rem -2vw -.15rem}
+  .hero-brand-logo{height:34svh}
+}
+
+
+/* =====================================================================
+   V3.2.0 — accueil allégé, intégration organique et arrivée carte
+   Variables faciles à modifier sans toucher aux composants.
+   ===================================================================== */
+:root{
+  --font-hero-details:'Montserrat','Oswald','Arial Narrow',sans-serif;
+  --font-intro-message:'Montserrat','Inter',system-ui,sans-serif;
+  --map-surround-blue:#0f2b46;
+}
+/* UTMB reste dominant ; WEDDING SERIES devient une signature discrète dessous, déportée à droite. */
+.series-lockup{display:inline-grid;justify-items:end;gap:.34rem;margin:0 auto 1.05rem}
+.series-utmb{grid-row:1}
+.series-stack{display:block;border:0;padding:0;transform:translateX(.5rem);text-align:right}
+.series-stack strong{display:block;font-size:clamp(.56rem,.9vw,.78rem);line-height:1;letter-spacing:.14em;padding:.18rem .34rem .16rem}
+.nav-logo{display:inline-grid;justify-items:end;gap:.08rem;line-height:1}
+.nav-logo-main{grid-row:1}
+.nav-logo-stack{display:block;border:0;padding:0;transform:translateX(.2rem);text-align:right}
+.nav-logo-stack strong{display:block;font-size:.46rem;line-height:1;letter-spacing:.13em;color:var(--brand-rose-light);background:transparent;padding:0}
+/* Masque plus ample et asymétrique : aucun bord droit ni carré ne doit se lire sur la photo. */
+.hero-brand{
+  -webkit-mask-image:radial-gradient(ellipse 76% 70% at 48% 47%,#000 0 48%,rgba(0,0,0,.98) 57%,rgba(0,0,0,.76) 68%,rgba(0,0,0,.34) 79%,transparent 94%);
+  mask-image:radial-gradient(ellipse 76% 70% at 48% 47%,#000 0 48%,rgba(0,0,0,.98) 57%,rgba(0,0,0,.76) 68%,rgba(0,0,0,.34) 79%,transparent 94%);
+  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+  -webkit-mask-position:center;mask-position:center;
+  -webkit-mask-size:100% 100%;mask-size:100% 100%;
+}
+.hero-names{font-family:var(--font-hero-details);font-weight:700;letter-spacing:-.02em;text-shadow:0 3px 12px rgba(0,0,0,.34);margin:0 0 .18rem}
+.hero-date{font-family:var(--font-hero-details);font-weight:600;font-size:clamp(.72rem,1.05vw,.9rem);line-height:1.25;letter-spacing:.14em;color:var(--sand);margin:0 0 .55rem;text-transform:uppercase;text-shadow:0 2px 8px rgba(0,0,0,.34)}
+.intro-message{font-family:var(--font-intro-message);font-weight:600;letter-spacing:-.012em;color:var(--forest);text-wrap:balance}
+.stage:not(.locked) h2{color:var(--map-surround-blue)}
+@media (max-width:820px){
+  .series-lockup{gap:.26rem;margin-bottom:.8rem}
+  .series-stack{transform:translateX(.35rem)}
+  .series-stack strong{font-size:clamp(.5rem,1.6vw,.66rem)}
+  .hero-names{margin-bottom:.12rem}
+  .hero-date{font-size:clamp(.68rem,2vw,.82rem);margin-bottom:.3rem}
+  .hero-brand{
+    -webkit-mask-image:radial-gradient(ellipse 80% 72% at 49% 46%,#000 0 45%,rgba(0,0,0,.96) 56%,rgba(0,0,0,.70) 68%,rgba(0,0,0,.28) 80%,transparent 95%);
+    mask-image:radial-gradient(ellipse 80% 72% at 49% 46%,#000 0 45%,rgba(0,0,0,.96) 56%,rgba(0,0,0,.70) 68%,rgba(0,0,0,.28) 80%,transparent 95%);
+  }
+}
+@media (max-width:420px){
+  .nav-logo-stack strong{font-size:.4rem}
+  .series-stack{transform:translateX(.25rem)}
+  .hero-brand{
+    -webkit-mask-image:radial-gradient(ellipse 84% 73% at 50% 45%,#000 0 43%,rgba(0,0,0,.94) 55%,rgba(0,0,0,.64) 68%,rgba(0,0,0,.22) 81%,transparent 96%);
+    mask-image:radial-gradient(ellipse 84% 73% at 50% 45%,#000 0 43%,rgba(0,0,0,.94) 55%,rgba(0,0,0,.64) 68%,rgba(0,0,0,.22) 81%,transparent 96%);
+  }
+  .hero-names{font-size:clamp(1.55rem,7vw,2.15rem)}
+  .hero-date{font-size:.66rem;letter-spacing:.11em;margin-bottom:.18rem}
+  .intro-message{font-size:clamp(1.05rem,4.6vw,1.3rem)}
+}
+/* Faible hauteur : la hiérarchie centrale se compacte avant de toucher les panneaux ou le CTA. */
+@media (max-height:720px) and (min-width:700px){
+  .hero-content{padding-top:5rem;padding-bottom:11.5rem}
+  .series-lockup{margin-bottom:.55rem}
+  .hero-brand{max-height:36svh;margin:-.45rem auto -.05rem}
+  .hero-brand-logo{height:36svh}
+  .hero-names{font-size:clamp(1.5rem,3.3vw,2.3rem);margin-bottom:.08rem}
+  .hero-date{font-size:.7rem;margin-bottom:.15rem}
+  .hero-panels{bottom:5.6rem}
+}
+@media (max-width:699px) and (max-height:720px), (max-height:520px) and (pointer:coarse){
+  .hero-content{padding-top:4.45rem;padding-bottom:4.8rem}
+  .hero-kicker{margin-bottom:.28rem}
+  .series-lockup{gap:.18rem;margin-bottom:.35rem}
+  .hero-brand{max-height:27svh;margin:-.35rem auto -.12rem}
+  .hero-brand-logo{height:27svh}
+  .hero-names{font-size:clamp(1.35rem,6.3vw,1.85rem);margin-bottom:.04rem}
+  .hero-date{font-size:.62rem;line-height:1.15;letter-spacing:.1em;margin-bottom:.08rem}
+  .hero-panels{margin:.3rem auto .15rem;gap:.3rem}
+}
+
+
+/* =====================================================================
+   V3.3.1 — couverture photoréaliste validée, texte 100 % net, responsive
+   Règle impérative : aucun flou, halo, ombre ou filtre sur l'inscription.
+   ===================================================================== */
+:root{
+  --cover-green:#04140e;
+  --cover-gold:#d7aa5b;
+  --cover-font:'Cinzel Decorative','Cormorant Garamond',Georgia,serif;
+}
+body.book-closed{overflow:hidden;background:var(--cover-green)}
+.book-cover-screen{
+  position:fixed;inset:0;z-index:40;display:grid;place-items:center;overflow:hidden;
+  padding-top:max(3.9rem,calc(3rem + env(safe-area-inset-top)));
+  background:
+    radial-gradient(circle at 50% 44%,rgba(23,70,49,.30),transparent 58%),
+    linear-gradient(135deg,#020a07,#061a12 52%,#020b08);
+  perspective:1800px;
+}
+.book-cover-hit{
+  display:grid;place-items:center;width:100%;height:100%;margin:0;padding:0;border:0;
+  color:inherit;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent;
+}
+.book-cover-hit:focus-visible{outline:2px solid var(--cover-gold);outline-offset:-5px}
+.book-cover-art{
+  position:relative;display:block;container-type:inline-size;isolation:isolate;
+  width:min(100vw,calc((100svh - 3.9rem) * 1.5770));
+  aspect-ratio:1536 / 974;max-height:calc(100svh - 3.9rem);
+  transform-origin:8% 50%;transform-style:preserve-3d;
+  transition:transform .72s cubic-bezier(.6,.02,.25,1),opacity .56s ease;
+  box-shadow:0 24px 70px rgba(0,0,0,.48);
+}
+.book-cover-picture,.book-cover-picture img{display:block;width:100%;height:100%}
+.book-cover-picture img{
+  object-fit:contain;object-position:center;
+  filter:none!important;-webkit-filter:none!important;
+  transform:none!important;image-rendering:auto;
+}
+.cover-inscription{
+  position:absolute;z-index:2;left:53.1%;top:71.45%;width:72%;
+  transform:translate(-50%,-50%);
+  color:var(--cover-gold);font-family:var(--cover-font);font-size:3.05cqw;
+  font-weight:400;font-style:normal;font-synthesis:none;line-height:1.08;
+  letter-spacing:.005em;text-align:center;text-transform:uppercase;white-space:nowrap;
+  /* Netteté non négociable : pas de cache flouté, pas de halo, pas d'ombre. */
+  background:none!important;box-shadow:none!important;text-shadow:none!important;
+  filter:none!important;-webkit-filter:none!important;backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;-webkit-text-stroke:0 transparent;
+  opacity:1;mix-blend-mode:normal;text-rendering:geometricPrecision;
+  -webkit-font-smoothing:auto;
+}
+.book-cover-screen.is-opening{pointer-events:none}
+.book-cover-screen.is-opening .book-cover-art{transform:rotateY(-86deg) translateX(-4%);opacity:0}
+
+/* La bannière reste fonctionnelle et lisible au-dessus de la couverture. */
+.nav{z-index:60;background:linear-gradient(90deg,rgba(3,20,14,.98),rgba(5,35,25,.96));border-bottom:1px solid rgba(215,170,91,.30)}
+.nav-logo-broceliande{display:grid;justify-items:start;gap:.08rem;line-height:1;color:#e4bc73}
+.nav-logo-broceliande .nav-logo-main{font:700 1.08rem/1 var(--cover-font);letter-spacing:.035em;transform:none}
+.nav-logo-broceliande .nav-logo-stack{display:flex;align-items:center;gap:.42rem;border:0;padding:0;transform:none}
+.nav-logo-broceliande .nav-logo-stack strong{font:600 .40rem/1 var(--sans);letter-spacing:.13em;color:#dfc491}
+.nav-logo-broceliande .nav-logo-stack em{font:700 .40rem/1 var(--sans);font-style:normal;letter-spacing:.05em;color:#e8d4ac}
+
+@media (max-width:920px){
+  .book-cover-art{width:min(100vw,calc((100svh - 4.2rem) * 1.2895));aspect-ratio:1256 / 974;max-height:calc(100svh - 4.2rem)}
+  .cover-inscription{left:53.7%;top:71.45%;width:78%;font-size:3.45cqw}
+}
+@media (max-width:520px){
+  .book-cover-screen{padding-top:max(4.35rem,calc(3.5rem + env(safe-area-inset-top)));align-items:center}
+  .book-cover-art{width:min(100vw,calc((100svh - 4.35rem) * .7187));aspect-ratio:700 / 974;max-height:calc(100svh - 4.35rem);box-shadow:0 20px 52px rgba(0,0,0,.54)}
+  .cover-inscription{left:56.4%;top:71.45%;width:92%;font-size:5.05cqw;letter-spacing:0}
+  .nav{gap:.45rem;padding-inline:.45rem}
+  .nav-row{gap:.35rem}
+  .nav-logo-broceliande .nav-logo-main{font-size:.78rem;letter-spacing:.025em}
+  .nav-logo-broceliande .nav-logo-stack strong{font-size:.30rem;letter-spacing:.08em}
+  .nav-logo-broceliande .nav-logo-stack em{font-size:.30rem}
+}
+@media (max-width:370px){
+  .cover-inscription{font-size:5.15cqw;width:94%}
+  .nav-logo-broceliande .nav-logo-stack{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .book-cover-art{transition:none}
+  .book-cover-screen.is-opening .book-cover-art{transform:none;opacity:1}
+}
+
+/* Correctif smartphone QA : couverture immédiatement sous la bannière, sans débordement. */
+body.book-closed .toast,body.book-closed [class^="coach-"]{display:none!important}
+@media (max-width:520px){
+  .book-cover-screen{place-items:start center}
+  .book-cover-art{width:min(calc(100vw - 1.25rem),calc((100svh - 4.35rem) * .7187))}
+  .cover-inscription{left:56.4%;width:86%}
+}
+@media (max-width:370px){.cover-inscription{left:55.5%;width:88%}}
+
+@media (max-width:520px){.book-cover-hit{place-items:start center}}
+
+
+/* =====================================================================
+   V3.4.0 — prototype Parcours : grimoire + carte « Terres de légendes »
+   Périmètre volontairement limité à #parcours. La couverture reste intacte.
+   ===================================================================== */
+.parcours-grimoire{
+  --parchment:#eadbb6;
+  --parchment-light:#f5e9ca;
+  --parchment-dark:#c5a66b;
+  --ink-old:#3d2c1c;
+  --forest-old:#173a2b;
+  --gold-old:#9f7938;
+  position:relative;
+  padding:clamp(2.5rem,6vw,5.5rem) clamp(.65rem,2vw,1.5rem);
+  background:
+    radial-gradient(circle at 50% 0,rgba(151,112,56,.18),transparent 38%),
+    linear-gradient(160deg,#061810 0%,#0d2a1f 52%,#06150f 100%);
+  overflow:hidden;
+}
+.parcours-grimoire::before{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.22;
+  background-image:repeating-linear-gradient(112deg,transparent 0 13px,rgba(255,255,255,.025) 14px,transparent 15px 31px);
+}
+.parcours-book{
+  position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(300px,.78fr) minmax(0,1.22fr);
+  width:min(1500px,100%);margin:0 auto;padding:clamp(.55rem,1.2vw,1rem);
+  border:1px solid rgba(200,157,83,.72);border-radius:18px;
+  background:linear-gradient(145deg,#4b321f,#25180f 45%,#382319 100%);
+  box-shadow:0 34px 80px rgba(0,0,0,.55),inset 0 0 0 4px rgba(117,79,41,.5),inset 0 0 26px rgba(0,0,0,.72);
+}
+.parcours-book::before{
+  content:"";position:absolute;z-index:4;top:1rem;bottom:1rem;left:39.1%;width:30px;transform:translateX(-50%);pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(61,40,21,.26) 20%,rgba(32,18,9,.42) 48%,rgba(255,244,209,.16) 72%,transparent);
+  filter:blur(3px);
+}
+.parcours-folio{
+  position:relative;min-width:0;padding:clamp(1.5rem,3vw,3.2rem) clamp(1.25rem,3vw,3.2rem) clamp(2rem,3vw,3rem);
+  color:var(--ink-old);
+  background:
+    radial-gradient(circle at 14% 18%,rgba(255,255,255,.38),transparent 28%),
+    radial-gradient(circle at 86% 78%,rgba(113,72,31,.13),transparent 31%),
+    repeating-linear-gradient(7deg,rgba(73,47,21,.025) 0 1px,transparent 1px 6px),
+    linear-gradient(103deg,var(--parchment-light),var(--parchment) 62%,#d8c18d);
+  box-shadow:inset 0 0 42px rgba(89,56,25,.2),inset 0 0 0 1px rgba(105,73,34,.26);
+  overflow:hidden;
+}
+.parcours-folio-index{border-radius:10px 2px 2px 10px}
+.parcours-folio-map{border-radius:2px 10px 10px 2px}
+.parcours-folio::after{
+  content:"";position:absolute;inset:9px;pointer-events:none;border:1px solid rgba(112,78,35,.28);border-radius:4px;
+}
+.folio-ornament{position:absolute;z-index:1;width:74px;height:74px;opacity:.48;pointer-events:none}
+.folio-ornament::before,.folio-ornament::after{content:"";position:absolute;border-color:var(--gold-old);border-style:solid}
+.folio-ornament::before{inset:7px;border-width:2px 0 0 2px;border-radius:22px 0 0}
+.folio-ornament::after{inset:18px;border-width:1px 0 0 1px;transform:rotate(45deg);transform-origin:top left}
+.folio-ornament-tl{top:8px;left:8px}.folio-ornament-tr{top:8px;right:8px;transform:scaleX(-1)}
+.folio-ornament-bl{bottom:8px;left:8px;transform:scaleY(-1)}.folio-ornament-br{right:8px;bottom:8px;transform:scale(-1)}
+.folio-number{position:absolute;z-index:2;bottom:.65rem;left:50%;transform:translateX(-50%);font:600 .75rem 'Cormorant Garamond',serif;color:#72542b}
+.parcours-heading{position:relative;z-index:2;text-align:center;padding:.2rem .7rem .75rem}
+.parcours-heading .eyebrow{color:var(--gold-old);font-family:'Cormorant Garamond',serif;font-size:.9rem;letter-spacing:.24em}
+.parcours-heading h2{margin:.28rem 0 .55rem;color:var(--forest-old);font-family:'Cinzel Decorative','Cormorant Garamond',serif;font-size:clamp(2rem,3.7vw,3.4rem);line-height:1.05;text-wrap:balance}
+.parcours-heading h2::after{content:"";display:block;width:84px;height:1px;margin:.75rem auto 0;background:linear-gradient(90deg,transparent,var(--gold-old),transparent)}
+.parcours-lead{max-width:34rem;margin:0 auto;font:italic 600 clamp(1rem,1.4vw,1.15rem)/1.45 'Cormorant Garamond',serif;color:#5a4329}
+.parcours-progress{position:relative;z-index:2;margin:1rem auto 1.35rem}
+.parcours-progress .progress-bar{height:8px;background:rgba(102,73,36,.18);border-color:rgba(118,83,39,.38)}
+.parcours-progress .progress-bar span{background:linear-gradient(90deg,var(--forest-old),var(--gold-old))}
+.parcours-progress p{font-family:'Cormorant Garamond',serif;color:#72542b}
+.stage-index-title{position:relative;z-index:2;margin:.2rem 0 .65rem;text-align:center;color:var(--forest-old);font:700 1.08rem 'Cinzel Decorative','Cormorant Garamond',serif}
+.parcours-book .cp-panel{position:relative;inset:auto;width:auto;max-width:none;overflow:visible;display:grid;gap:.32rem;padding:0;z-index:2}
+.parcours-book .cp{
+  position:relative;grid-template-columns:38px 1fr;gap:.65rem;min-height:50px;padding:.48rem .55rem;
+  border:1px solid transparent;border-radius:7px;background:rgba(255,249,230,.28);box-shadow:none;backdrop-filter:none;
+  color:var(--ink-old);transition:background .2s,border-color .2s,transform .2s;
+}
+.parcours-book .cp:hover{transform:translateX(3px);background:rgba(255,249,230,.65);border-color:rgba(159,121,56,.35)}
+.parcours-book .cp.active{background:var(--forest-old);border-color:var(--gold-old);color:#fff7df;box-shadow:0 7px 18px rgba(42,30,17,.17)}
+.parcours-book .cp.active .cp-meta{color:#e6d7b4}
+.parcours-book .cp-num{width:36px;height:36px;background:var(--gold-old);font-family:'Cinzel Decorative','Cormorant Garamond',serif;font-size:.82rem}
+.parcours-book .cp.locked{opacity:.68}
+.parcours-book .cp.locked .cp-num{background:#716b60;font-size:.72rem}
+.parcours-book .cp-title{font-family:'Cormorant Garamond',serif;font-size:1.02rem;line-height:1.05}
+.parcours-book .cp-meta{margin-top:.15rem;color:#755c39;font-size:.69rem}
+.parcours-book .badge{font-size:.5rem}
+.map-stage-detail{position:relative;z-index:2;margin-top:1rem;padding:1rem 1.1rem 1.05rem;border:1px solid rgba(122,86,38,.33);border-radius:9px;background:rgba(255,250,231,.5);box-shadow:inset 0 0 24px rgba(115,78,34,.08)}
+.map-stage-detail::before{content:"✦";position:absolute;right:.8rem;top:.5rem;color:var(--gold-old);opacity:.6}
+.map-detail-status{color:var(--gold-old);font:700 .64rem var(--sans);letter-spacing:.13em;text-transform:uppercase}
+.map-stage-detail h4{margin:.3rem 0 .15rem;color:var(--forest-old);font:700 1.28rem 'Cinzel Decorative','Cormorant Garamond',serif}
+.map-stage-detail p{margin:.3rem 0;font-family:'Cormorant Garamond',serif;line-height:1.3}
+.map-detail-meta{color:#765c37;font-size:.82rem}
+.map-detail-lock{color:#6a6257;font-style:italic}
+.map-detail-open{margin-top:.55rem;padding:.55rem .8rem;font-size:.72rem}
+.parchment-map-heading{position:relative;z-index:2;text-align:center;margin:-.3rem 0 1rem}
+.map-kicker{display:block;color:var(--gold-old);font:700 .68rem var(--sans);letter-spacing:.32em}
+.parchment-map-heading h3{margin:.25rem 0 0;color:var(--forest-old);font:700 clamp(1.7rem,3vw,2.8rem)/1.05 'Cinzel Decorative','Cormorant Garamond',serif;letter-spacing:.025em;text-wrap:balance}
+.parchment-map-figure{position:relative;z-index:2;width:100%;aspect-ratio:3/2;border:1px solid rgba(91,61,28,.5);box-shadow:0 14px 30px rgba(64,39,17,.22);background:#d6bd83;overflow:hidden;clip-path:polygon(.8% 1%,6% .4%,12% 1%,19% .2%,27% .8%,35% .2%,43% .9%,51% .1%,60% .7%,68% .2%,76% .8%,84% .3%,93% .9%,99.2% .3%,99.6% 10%,99% 22%,99.7% 35%,99.1% 48%,99.8% 61%,99.1% 75%,99.7% 88%,99.1% 99%,91% 99.5%,82% 99%,73% 99.7%,63% 99%,53% 99.7%,43% 99%,33% 99.6%,23% 99%,13% 99.7%,.8% 99%,.2% 88%,.8% 75%,.2% 62%,.8% 48%,.2% 34%,.8% 20%)}
+.parchment-map-figure picture,.parchment-map-figure img{display:block;width:100%;height:100%}
+.parchment-map-figure img{object-fit:cover;filter:saturate(.92) contrast(1.03)}
+.map-markers{position:absolute;inset:0;z-index:6;pointer-events:none}
+.map-pin{position:absolute;left:var(--map-x);top:var(--map-y);transform:translate(-50%,-50%);display:grid;place-items:center;width:clamp(31px,4.2vw,50px);height:clamp(31px,4.2vw,50px);padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer;pointer-events:auto;color:#fff;-webkit-tap-highlight-color:transparent;z-index:7}
+.map-pin-core{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;border:clamp(2px,.25vw,4px) solid #fff2cc;background:radial-gradient(circle at 35% 28%,#d4ad62,#906727 68%);box-shadow:0 4px 11px rgba(33,24,12,.5),0 0 0 2px rgba(61,44,24,.72);font:700 clamp(.72rem,1.25vw,1.08rem) 'Cinzel Decorative','Cormorant Garamond',serif;transition:transform .2s,box-shadow .2s}
+.map-pin:hover .map-pin-core,.map-pin:focus-visible .map-pin-core,.map-pin.active .map-pin-core{transform:scale(1.14);box-shadow:0 6px 15px rgba(33,24,12,.55),0 0 0 3px #173a2b,0 0 0 6px rgba(239,218,169,.82)}
+.map-pin:focus{outline:none}.map-pin:focus-visible{outline:2px dashed var(--forest-old);outline-offset:8px}
+.map-pin.locked .map-pin-core{background:radial-gradient(circle at 35% 28%,#999383,#5d5a52 70%);font-size:clamp(.62rem,1vw,.9rem)}
+.map-pin.nouveau .map-pin-core{background:radial-gradient(circle at 35% 28%,#d77758,#8c3b2e 70%)}
+.map-pin.nouveau::after{content:"";position:absolute;inset:-6px;border:2px solid #9e4332;border-radius:50%;animation:ring 1.8s infinite}
+.map-pin-label{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%) translateY(3px);min-width:max-content;max-width:150px;padding:.28rem .45rem;border:1px solid rgba(87,58,26,.42);border-radius:4px;background:rgba(242,226,186,.94);box-shadow:0 4px 10px rgba(52,34,15,.24);color:var(--ink-old);font:700 .68rem 'Cormorant Garamond',serif;line-height:1;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s}
+.map-pin:hover .map-pin-label,.map-pin:focus-visible .map-pin-label,.map-pin.active .map-pin-label{opacity:1;transform:translateX(-50%) translateY(0)}
+.map-place{position:absolute;z-index:3;color:#594125;font:italic 700 clamp(.48rem,.78vw,.75rem) 'Cormorant Garamond',serif;letter-spacing:.025em;text-shadow:0 1px rgba(255,245,214,.7);pointer-events:none;white-space:nowrap}
+.place-druides{left:9%;top:7%;transform:rotate(-4deg)}.place-merlin{left:53%;top:5%;transform:rotate(2deg)}
+.place-excalibur{right:4.5%;top:12%;transform:rotate(6deg)}.place-avalon{left:42%;top:42%;transform:rotate(-3deg)}
+.place-morgane{right:10%;top:65%;transform:rotate(5deg)}.place-barenton{left:47%;bottom:5%;transform:rotate(-2deg)}
+.map-hint{position:relative;z-index:2;margin:.8rem 0 0;text-align:center;color:#654c2e;font:italic 600 .88rem 'Cormorant Garamond',serif}
+
+@media (max-width:1080px){
+  .parcours-book{grid-template-columns:minmax(285px,.72fr) minmax(0,1.28fr)}
+  .parcours-folio{padding-inline:clamp(1rem,2vw,1.8rem)}
+  .parcours-book::before{left:36.3%}
+  .map-place{display:none}
+}
+@media (max-width:880px){
+  .parcours-grimoire{padding-inline:.45rem}
+  .parcours-book{display:block;padding:.45rem;max-width:760px}
+  .parcours-book::before{display:none}
+  .parcours-folio-index{border-radius:9px 9px 2px 2px;padding-bottom:2.5rem}
+  .parcours-folio-map{border-radius:2px 2px 9px 9px;padding-top:2.1rem}
+  .parcours-folio-map::before{content:"";position:absolute;z-index:4;left:1rem;right:1rem;top:-12px;height:24px;pointer-events:none;background:linear-gradient(180deg,transparent,rgba(42,25,12,.32) 48%,rgba(255,244,211,.16) 68%,transparent);filter:blur(3px)}
+  .parcours-book .cp-panel{grid-template-columns:1fr 1fr}
+  .map-stage-detail{min-height:145px}
+  .parchment-map-figure{clip-path:none;border-radius:5px}
+}
+@media (max-width:560px){
+  .parcours-grimoire{padding-top:2.2rem;padding-bottom:2.6rem}
+  .parcours-book{padding:.32rem;border-radius:12px}
+  .parcours-folio{padding:1.65rem .85rem 2.2rem}
+  .folio-ornament{width:58px;height:58px}
+  .parcours-heading{padding-inline:.3rem}
+  .parcours-heading h2{font-size:clamp(1.85rem,10vw,2.55rem)}
+  .parcours-book .cp-panel{grid-template-columns:1fr}
+  .parcours-book .cp{min-height:46px;grid-template-columns:34px 1fr;padding:.42rem}
+  .parcours-book .cp-num{width:32px;height:32px}
+  .map-stage-detail{padding:.85rem;min-height:0}
+  .parchment-map-heading h3{font-size:clamp(1.45rem,8vw,2rem)}
+  .map-pin{width:clamp(28px,9vw,38px);height:clamp(28px,9vw,38px)}
+  .map-pin-label{font-size:.62rem;max-width:105px;white-space:normal;text-align:center}
+  .map-pin:not(.active) .map-pin-label{display:none}
+  .map-hint{font-size:.78rem}
+}
+@media (prefers-reduced-motion:reduce){.map-pin-core,.map-pin-label{transition:none}.map-pin.nouveau::after{animation:none}}
+
+/* Lisibilité de progression et numérotation constante des étapes verrouillées. */
+.parcours-grimoire .parcours-progress p{color:#72542b}
+.parcours-book .cp-num,.map-pin-core{position:relative}
+.parcours-book .cp.locked .cp-num::before,.map-pin.locked .map-pin-core::before{
+  content:"";position:absolute;right:-2px;bottom:-2px;width:9px;height:7px;border-radius:2px;background:#f2dfb0;border:1px solid #5d574f;box-sizing:border-box
+}
+.parcours-book .cp.locked .cp-num::after,.map-pin.locked .map-pin-core::after{
+  content:"";position:absolute;right:0;bottom:4px;width:5px;height:5px;border:1px solid #5d574f;border-bottom:0;border-radius:5px 5px 0 0;box-sizing:border-box
+}
+
+
+/* =====================================================================
+   V3.7.0 — pages intérieures issues du visuel validé + responsive mobile
+   Modifications ciblées : le socle fonctionnel V3.4.0 reste inchangé.
+   ===================================================================== */
+:root{
+  --book-page-image:url("assets/book/page-vierge.webp");
+  --book-page-left-image:url("assets/book/page-vierge-gauche.webp");
+}
+body{
+  background-color:#071910;
+  background-image:
+    radial-gradient(circle at 50% 0,rgba(159,121,56,.12),transparent 36rem),
+    linear-gradient(155deg,#06130d,#0b2419 58%,#06140e);
+  background-attachment:fixed;
+}
+
+/* Le visuel de référence devient la matière réelle des deux pages du carnet. */
+.parcours-folio{
+  background-color:#eadbb6;
+  background-image:var(--book-page-image);
+  background-position:center;
+  background-repeat:no-repeat;
+  background-size:100% 100%;
+  box-shadow:inset 0 0 26px rgba(52,30,12,.12),inset 0 0 0 1px rgba(105,73,34,.26);
+}
+.parcours-folio-index{background-image:var(--book-page-left-image)}
+.parcours-folio::after{inset:13px;border-color:rgba(92,61,29,.18)}
+.folio-ornament{display:none}
+
+/* La carte fournie contient déjà ses lieux, sa légende et son cadre. */
+.parchment-map-figure{
+  clip-path:none;
+  border:0;
+  border-radius:4px;
+  background:#d6bd83;
+  box-shadow:0 13px 28px rgba(55,33,14,.24);
+}
+.parchment-map-figure img{object-fit:contain;filter:none}
+.map-place{display:none!important}
+
+/* Toutes les étapes conservent leur logique mais prennent l'apparence de pages du même carnet. */
+.sections{max-width:1080px;gap:2rem;padding-top:2.6rem}
+.stage{
+  border:1px solid rgba(113,77,35,.5);
+  border-radius:12px;
+  color:#3d2c1c;
+  background-color:#eadbb6;
+  background-image:var(--book-page-image);
+  background-position:center;
+  background-repeat:no-repeat;
+  background-size:100% 100%;
+  box-shadow:0 22px 52px -22px rgba(0,0,0,.7),inset 0 0 24px rgba(69,42,18,.08);
+}
+.stage-head{
+  border-bottom-color:rgba(126,88,42,.42);
+  background:linear-gradient(90deg,rgba(225,205,161,.72),rgba(249,237,204,.38));
+}
+.stage-body{background:rgba(255,248,224,.18)}
+.stage:not(.locked) h2,.stage h2{color:#173a2b}
+.stage-cp{color:#8d682f}
+.stage-sub,.stage-body,.stage-body p{color:#4b3823}
+.form,.row,.modal-card{background:rgba(255,250,234,.82);border-color:rgba(126,88,42,.32)}
+.galerie{
+  margin-bottom:3rem;
+  padding:clamp(2rem,4vw,3.5rem);
+  border:1px solid rgba(113,77,35,.5);
+  border-radius:12px;
+  background:#eadbb6 var(--book-page-image) center/100% 100% no-repeat;
+  box-shadow:0 22px 52px -22px rgba(0,0,0,.7);
+}
+
+/* Tablette et mobile : une vraie page à la fois, carte d'abord, puis Parcours. */
+@media (max-width:880px){
+  .parcours-grimoire{padding:1.2rem .45rem 2.6rem}
+  .parcours-book{
+    display:flex;
+    flex-direction:column;
+    gap:.85rem;
+    width:min(760px,100%);
+    padding:0;
+    border:0;
+    border-radius:0;
+    background:transparent;
+    box-shadow:none;
+  }
+  .parcours-book::before{display:none}
+  .parcours-folio-map{
+    order:1;
+    border-radius:10px;
+    padding-top:clamp(1.6rem,5vw,2.4rem);
+    background-image:var(--book-page-image);
+  }
+  .parcours-folio-index{
+    order:2;
+    border-radius:10px;
+    padding-bottom:2.7rem;
+    background-image:var(--book-page-image);
+  }
+  .parcours-folio-map::before{display:none}
+  .parchment-map-heading{margin-bottom:.7rem}
+  .parchment-map-figure{width:100%;aspect-ratio:3/2}
+}
+@media (max-width:560px){
+  .parcours-grimoire{padding-inline:.3rem}
+  .parcours-folio{padding:1.55rem .78rem 2.15rem;background-size:100% 100%}
+  .parcours-folio::after{inset:8px}
+  .parcours-folio-map{padding-top:1.45rem}
+  .parchment-map-heading .map-kicker{font-size:.58rem}
+  .parchment-map-heading h3{font-size:clamp(1.35rem,7vw,1.8rem)}
+  .map-pin{width:clamp(25px,8vw,34px);height:clamp(25px,8vw,34px)}
+  .map-pin-core{border-width:2px;font-size:clamp(.6rem,2.8vw,.82rem)}
+  .map-hint{margin:.55rem .35rem 0;line-height:1.25}
+  .sections{gap:1.25rem;padding:1.4rem .35rem 2.5rem}
+  .stage{border-radius:8px;background-size:100% 100%}
+  .stage-head{padding:.95rem .85rem .85rem}
+  .stage-body{padding:1rem .85rem 1.35rem}
+  .stage-num{width:44px;height:44px;font-size:1rem}
+  .galerie{margin:0 .35rem 2rem;padding:1.4rem .8rem 1.8rem}
+}
+
+.stage.locked .stage-head{background:rgba(218,207,181,.62)}
+.stage.locked .stage-body{background:rgba(230,220,196,.45)}
+
+
+/* =====================================================================
+   V3.7.0 — Programme, navigation de pages, couverture mobile immersive
+   et fenêtre mobile de deux étapes avec roulement persistant.
+   ===================================================================== */
+:root{
+  --book-leather:#352116;
+  --book-gold:#a77c35;
+  --book-ink:#3d2c1c;
+  --book-green:#173a2b;
+}
+
+/* Programme : véritable double page jusqu'au format tablette. */
+.programme-grimoire{
+  position:relative;
+  padding:clamp(4.5rem,7vw,6.5rem) clamp(.7rem,2vw,1.5rem) clamp(2.8rem,5vw,4.5rem);
+  scroll-margin-top:58px;
+  background:radial-gradient(circle at 50% 0,rgba(151,112,56,.16),transparent 40%),linear-gradient(160deg,#061810,#0d2a1f 52%,#06150f);
+  overflow:hidden;
+}
+.programme-book{
+  position:relative;
+  isolation:isolate;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  width:min(1420px,100%);
+  min-height:clamp(660px,72vw,850px);
+  margin:0 auto;
+  padding:clamp(.55rem,1.2vw,1rem) clamp(.55rem,1.2vw,1rem) clamp(4.1rem,6vw,5rem);
+  border:1px solid rgba(200,157,83,.72);
+  border-radius:18px;
+  background:linear-gradient(145deg,#4b321f,#25180f 45%,#382319 100%);
+  box-shadow:0 34px 80px rgba(0,0,0,.55),inset 0 0 0 4px rgba(117,79,41,.5),inset 0 0 26px rgba(0,0,0,.72);
+}
+.programme-book::before{
+  content:"";position:absolute;z-index:4;top:1rem;bottom:4.3rem;left:50%;width:30px;transform:translateX(-50%);pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(61,40,21,.26) 20%,rgba(32,18,9,.42) 48%,rgba(255,244,209,.16) 72%,transparent);filter:blur(3px);
+}
+.programme-folio{
+  position:relative;min-width:0;padding:clamp(2.2rem,4vw,4rem) clamp(1.5rem,3.5vw,4.3rem) 3rem;color:var(--book-ink);
+  background:#eadbb6 var(--book-page-image) center/100% 100% no-repeat;
+  box-shadow:inset 0 0 30px rgba(52,30,12,.12),inset 0 0 0 1px rgba(105,73,34,.26);
+}
+.programme-folio-left{border-radius:10px 2px 2px 10px;background-image:var(--book-page-left-image)}
+.programme-folio-right{border-radius:2px 10px 10px 2px;padding-top:clamp(3.4rem,6vw,6rem)}
+.programme-heading{text-align:center;margin:0 auto 1.5rem;max-width:32rem}
+.programme-heading .eyebrow,.memory-ribbon .eyebrow{color:var(--book-gold);font:700 .82rem 'Cormorant Garamond',serif;letter-spacing:.24em;text-transform:uppercase}
+.programme-heading h2{margin:.3rem 0 .55rem;color:var(--book-green);font:700 clamp(2.2rem,4vw,3.7rem)/1.05 'Cinzel Decorative','Cormorant Garamond',serif}
+.programme-heading h2::after{content:"";display:block;width:92px;height:1px;margin:.8rem auto 0;background:linear-gradient(90deg,transparent,var(--book-gold),transparent)}
+.programme-heading p{margin:0;font:italic 600 clamp(1rem,1.35vw,1.15rem)/1.4 'Cormorant Garamond',serif;color:#5a4329}
+.programme-list{display:grid;align-content:start;gap:clamp(.8rem,1.4vw,1.25rem)}
+.programme-entry{position:relative;padding:.2rem 0 .75rem 1.15rem;border-left:1px solid rgba(144,102,45,.38)}
+.programme-entry::before{content:"";position:absolute;left:-5px;top:.42rem;width:9px;height:9px;border-radius:50%;background:var(--book-gold);box-shadow:0 0 0 3px rgba(238,220,176,.75)}
+.programme-time{display:block;margin-bottom:.15rem;color:#8d682f;font:700 .68rem var(--sans);letter-spacing:.1em;text-transform:uppercase}
+.programme-entry h3{margin:0 0 .36rem;color:var(--book-green);font:700 clamp(1.05rem,1.45vw,1.32rem)/1.15 'Cormorant Garamond',serif;text-decoration:underline;text-decoration-color:rgba(142,100,42,.38);text-underline-offset:.18em}
+.programme-description p{margin:.2rem 0;color:#4b3823;font:600 clamp(.86rem,1.05vw,1rem)/1.35 'Cormorant Garamond',serif}
+.programme-description p + p{font-style:italic}
+.programme-place{margin:.2rem 0;color:#74562f;font:600 .8rem var(--sans)}
+
+/* Deux flèches discrètes et cohérentes, toujours réunies au bas de la page. */
+.book-page-nav{
+  display:flex;align-items:center;justify-content:center;gap:.72rem;z-index:12;
+}
+.programme-page-nav,.parcours-page-nav{position:absolute;left:50%;bottom:1.15rem;transform:translateX(-50%)}
+.book-arrow{
+  display:grid;place-items:center;width:36px;height:30px;padding:0;border:1px solid rgba(119,82,35,.52);border-radius:999px;
+  color:#f3dfaa;background:linear-gradient(145deg,#214a37,#112d21);box-shadow:0 4px 10px rgba(38,24,12,.25),inset 0 0 0 1px rgba(231,195,121,.15);
+  font:700 1rem/1 var(--serif);text-decoration:none;cursor:pointer;transition:transform .18s,background .18s,box-shadow .18s;
+}
+.book-arrow:hover,.book-arrow:focus-visible{transform:translateY(-2px);background:linear-gradient(145deg,#2c5c45,#173a2b);box-shadow:0 6px 14px rgba(38,24,12,.32),0 0 0 2px rgba(202,163,88,.35)}
+.book-arrow:focus-visible{outline:2px solid #d7aa5b;outline-offset:2px}
+.parcours-book{padding-bottom:clamp(4.1rem,6vw,5rem)}
+.stage{position:relative;padding-bottom:3.8rem}
+.stage-page-nav{position:absolute;left:50%;bottom:.85rem;transform:translateX(-50%)}
+.galerie{position:relative;padding-bottom:4.5rem}
+.galerie .stage-page-nav{bottom:1rem}
+
+/* Ruban de souvenirs : photographies physiques posées sur le carnet. */
+.memory-ribbon{position:relative;padding:2.2rem 0 2.7rem;overflow:hidden;background:linear-gradient(180deg,#0b2419,#071910)}
+.memory-ribbon-heading{text-align:center;padding:0 1rem}
+.memory-ribbon-heading h2{margin:.3rem 0;color:#ead39c;font:700 clamp(1.35rem,3.4vw,2.25rem) 'Cinzel Decorative','Cormorant Garamond',serif}
+.memory-ribbon .strip{margin:1.4rem 0 0;padding:.65rem 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
+.memory-ribbon .strip img{height:clamp(145px,18vw,220px);padding:6px 6px 20px;border:1px solid rgba(98,67,31,.34);border-radius:3px;background:#eadfbe;box-shadow:0 10px 26px rgba(0,0,0,.38);filter:sepia(.16) saturate(.88);transition:filter .25s,transform .25s}
+.memory-ribbon .strip img:hover{filter:none;transform:rotate(0) translateY(-3px)}
+
+/* Tablette : la double page reste une double page, avec une typographie plus compacte. */
+@media (min-width:601px) and (max-width:880px){
+  .programme-book,.parcours-book{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);max-width:860px;padding:.55rem .55rem 4.3rem;border:1px solid rgba(200,157,83,.72);border-radius:16px;background:linear-gradient(145deg,#4b321f,#25180f 45%,#382319 100%);box-shadow:0 28px 65px rgba(0,0,0,.52),inset 0 0 0 3px rgba(117,79,41,.45)}
+  .programme-book::before,.parcours-book::before{display:block;left:50%;top:.8rem;bottom:4.2rem}
+  .programme-folio,.parcours-folio{min-width:0;border-radius:0;padding:2rem clamp(.8rem,2.2vw,1.5rem) 2.6rem;background-color:#eadbb6;background-size:100% 100%;box-shadow:inset 0 0 24px rgba(52,30,12,.12),inset 0 0 0 1px rgba(105,73,34,.24)}
+  .programme-folio-left,.parcours-folio-index{border-radius:9px 2px 2px 9px;background-image:var(--book-page-left-image)}
+  .programme-folio-right,.parcours-folio-map{border-radius:2px 9px 9px 2px;background-image:var(--book-page-image)}
+  .programme-folio-right{padding-top:3.5rem}
+  .parcours-folio-index{order:1}.parcours-folio-map{order:2;padding-top:2rem}.parcours-folio-map::before{display:none}
+  .programme-entry h3{font-size:1rem}.programme-description p{font-size:.82rem}
+  .parcours-book .cp-panel{grid-template-columns:1fr;gap:.24rem}
+  .parcours-book .cp{min-height:44px;padding:.38rem;grid-template-columns:32px 1fr;gap:.45rem}
+  .parcours-book .cp-num{width:30px;height:30px}
+  .map-stage-detail{min-height:0;padding:.75rem}
+}
+
+/* Mobile : une seule page réelle. Deux étapes exactement sont visibles, puis la carte. */
+@media (max-width:600px){
+  .programme-grimoire{padding:4.1rem .3rem 1.2rem}
+  .programme-book,.parcours-book{
+    display:flex;flex-direction:column;gap:0;width:100%;min-height:0;margin:0;padding:.45rem .42rem 4.2rem;
+    border:1px solid rgba(113,77,35,.54);border-radius:11px;
+    background:#eadbb6 var(--book-page-image) center/100% 100% no-repeat;
+    box-shadow:0 20px 48px rgba(0,0,0,.55),inset 0 0 24px rgba(69,42,18,.1);
+  }
+  .programme-book::before,.parcours-book::before{display:none}
+  .programme-folio,.parcours-folio{
+    width:100%;min-height:0;padding:1.15rem .72rem .35rem;border:0;border-radius:0!important;background:none!important;box-shadow:none!important;overflow:visible;
+  }
+  .programme-folio-right{padding-top:0;padding-bottom:1.2rem}
+  .programme-folio .folio-number,.parcours-folio .folio-number{display:none}
+  .programme-heading{margin-bottom:1rem}
+  .programme-heading h2{font-size:clamp(1.85rem,10vw,2.55rem)}
+  .programme-heading p{font-size:.92rem}
+  .programme-list{gap:.36rem}
+  .programme-entry{padding:.12rem 0 .42rem .85rem}
+  .programme-entry::before{width:7px;height:7px;left:-4px}
+  .programme-entry h3{font-size:.94rem;line-height:1.08;margin-bottom:.18rem}
+  .programme-description p{font-size:.78rem;line-height:1.2;margin:.12rem 0}
+  .programme-page-nav,.parcours-page-nav{bottom:.78rem}
+
+  .parcours-grimoire{padding:1.2rem .3rem 1.5rem}
+  .parcours-folio-index{order:1;padding-top:1.2rem;padding-bottom:.55rem}
+  .parcours-folio-map{order:2;padding-top:.45rem;padding-bottom:1.1rem}
+  .parcours-heading{padding-bottom:.42rem}
+  .parcours-heading h2{font-size:clamp(1.75rem,9vw,2.35rem);margin-bottom:.35rem}
+  .parcours-lead{font-size:.9rem;line-height:1.25}
+  .parcours-progress{margin:.65rem auto .75rem}
+  .stage-index-title{font-size:.94rem;margin-bottom:.42rem}
+  .mobile-stage-window{
+    --mobile-stage-row:54px;
+    --mobile-stage-gap:4px;
+    position:relative;z-index:3;height:calc(var(--mobile-stage-row) * 2 + var(--mobile-stage-gap));overflow:hidden;
+    border-block:1px solid rgba(126,88,42,.22);
+  }
+  .parcours-book .cp-panel{
+    display:flex;flex-direction:column;gap:var(--mobile-stage-gap);width:100%;padding:0;
+    transform:translateY(calc(var(--mobile-stage-start,0) * (var(--mobile-stage-row) + var(--mobile-stage-gap)) * -1));
+    will-change:transform;
+  }
+  .parcours-book .cp-panel.is-rolling{transition:transform .64s cubic-bezier(.22,.72,.25,1)}
+  .parcours-book .cp{flex:0 0 var(--mobile-stage-row);width:100%;min-height:var(--mobile-stage-row);max-height:var(--mobile-stage-row);grid-template-columns:34px 1fr;gap:.5rem;padding:.38rem .45rem;overflow:hidden}
+  .parcours-book .cp-title{display:block;font-size:.93rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .parcours-book .cp-meta{display:block;font-size:.62rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .parcours-book .cp-num{width:32px;height:32px}
+  .map-stage-detail{margin-top:.65rem;padding:.72rem;min-height:0}
+  .map-stage-detail h4{font-size:1.08rem}
+  .parchment-map-heading{margin:0 0 .45rem}
+  .parchment-map-heading h3{font-size:clamp(1.25rem,7vw,1.7rem)}
+  .parchment-map-figure{width:100%;aspect-ratio:3/2}
+  .map-hint{font-size:.72rem;margin:.45rem .2rem 0}
+  .book-arrow{width:34px;height:29px}
+  .stage{padding-bottom:3.5rem}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .parcours-book .cp-panel.is-rolling{transition:none!important}
+  .memory-ribbon .strip img{transition:none}
+}
+
+
+
+/* =====================================================================
+   V3.7.0 — page ancienne complète, sections visuelles et frise Programme
+   Les sélecteurs fonctionnels V3.6 restent intacts ; ce bloc ne change
+   ni les formulaires, ni les déblocages, ni les restrictions d'accès.
+   ===================================================================== */
+:root{
+  --page-full-image:url("assets/book/parchment-full-v370.webp");
+  --v370-green:#123b2b;
+  --v370-green-deep:#08261b;
+  --v370-gold:#aa7c32;
+  --v370-gold-light:#d7b86c;
+  --v370-ink:#39291b;
+  --v370-paper:#efe1bd;
+  --v370-card:rgba(255,251,236,.90);
+  --v370-shadow:0 18px 38px rgba(54,34,17,.20);
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(4.25rem + env(safe-area-inset-top))}
+body:not(.book-closed){
+  background-color:#d8c38f;
+  background-image:linear-gradient(rgba(244,231,195,.15),rgba(215,190,137,.12)),var(--page-full-image);
+  background-position:center top;
+  background-size:cover;
+  background-attachment:fixed;
+  color:var(--v370-ink);
+}
+.programme-grimoire,.parcours-grimoire,.sections{
+  position:relative;
+  width:100%;
+  max-width:none;
+  overflow:clip;
+  background:transparent;
+}
+.programme-grimoire::before,.parcours-grimoire::before,.sections::before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,248,224,.34),rgba(222,199,151,.12) 50%,rgba(255,248,224,.26));
+}
+.programme-grimoire,.parcours-grimoire{scroll-margin-top:calc(4.25rem + env(safe-area-inset-top))}
+
+/* Programme : une vraie frise, pas six paragraphes déguisés. */
+.programme-grimoire{padding:clamp(5.1rem,8vw,7rem) clamp(.8rem,3vw,2rem) clamp(3.3rem,5vw,4.6rem)}
+.programme-panel{
+  position:relative;display:block;width:min(1240px,100%);min-height:0;margin:0 auto;padding:clamp(2rem,4vw,3.5rem) clamp(1rem,3.5vw,3.2rem) 5rem;
+  border:1px solid rgba(111,75,31,.42);border-top:7px solid var(--v370-green);border-radius:22px;
+  background:linear-gradient(135deg,rgba(255,252,240,.93),rgba(239,223,182,.88));
+  box-shadow:var(--v370-shadow),inset 0 0 42px rgba(112,73,27,.08);
+  overflow:hidden;
+}
+.programme-panel::before{display:none}
+.programme-panel::after{content:"";position:absolute;inset:12px;pointer-events:none;border:1px solid rgba(158,116,53,.18);border-radius:14px}
+.programme-heading{position:relative;z-index:2;max-width:720px;margin:0 auto clamp(1.8rem,3vw,2.6rem);padding:0 1rem;text-align:center}
+.programme-heading .eyebrow{display:inline-flex;align-items:center;gap:.55rem;padding:.32rem .85rem;border:1px solid rgba(170,124,50,.35);border-radius:999px;background:rgba(255,250,232,.72);color:#805c25;font:700 .76rem var(--sans);letter-spacing:.17em}
+.programme-heading .eyebrow::before,.programme-heading .eyebrow::after{content:"✦";font-size:.65rem;color:var(--v370-gold)}
+.programme-heading h2{margin:.65rem 0 .55rem;color:var(--v370-green);font-size:clamp(2.35rem,5vw,4.3rem);text-shadow:0 1px #fff5d6}
+.programme-heading p{max-width:560px;margin:0 auto;color:#61472c;font-size:clamp(1.05rem,1.5vw,1.22rem);line-height:1.45}
+.programme-timeline{position:relative;z-index:2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1.1rem,2.4vw,2rem)}
+.programme-list{position:relative;display:grid;gap:clamp(1rem,1.8vw,1.4rem);padding-left:3.8rem}
+.programme-list::before{content:"";position:absolute;left:1.55rem;top:1.65rem;bottom:1.65rem;width:3px;border-radius:4px;background:linear-gradient(var(--v370-gold-light),var(--v370-green),var(--v370-gold));box-shadow:0 0 0 1px rgba(95,65,29,.12)}
+.programme-entry{
+  position:relative;display:block;min-width:0;padding:1.12rem 1.15rem 1.1rem 1.25rem;
+  border:1px solid rgba(120,84,39,.28);border-left:5px solid var(--entry-accent,var(--v370-green));border-radius:14px;
+  background:var(--v370-card);box-shadow:0 10px 24px rgba(70,44,20,.12);color:var(--v370-ink);
+  transition:transform .2s ease,box-shadow .2s ease;
+}
+.programme-entry:hover{transform:translateY(-2px);box-shadow:0 15px 28px rgba(70,44,20,.18)}
+.programme-entry::before{display:none}
+.programme-entry-1,.programme-entry-4{--entry-accent:#98702e}.programme-entry-2,.programme-entry-6{--entry-accent:#396248}.programme-entry-3{--entry-accent:#a15349}.programme-entry-5{--entry-accent:#173f2e}
+.programme-marker{
+  position:absolute;left:-3.86rem;top:1.05rem;z-index:3;display:grid;place-items:center;width:3.05rem;height:3.05rem;
+  border:3px solid #f5e8c7;border-radius:50%;background:linear-gradient(145deg,var(--entry-accent),var(--v370-green-deep));
+  box-shadow:0 0 0 3px var(--v370-gold),0 7px 13px rgba(49,31,15,.22);color:#fff8df;
+}
+.programme-symbol{font:700 1.02rem/1 Georgia,serif}.programme-marker small{position:absolute;right:-.46rem;bottom:-.38rem;display:grid;place-items:center;min-width:1.25rem;height:1.25rem;padding:0 .18rem;border:1px solid #76531f;border-radius:999px;background:#efd69a;color:#463019;font:800 .58rem/1 var(--sans)}
+.programme-entry-copy{min-width:0}
+.programme-time{display:inline-flex;margin:0 0 .38rem;padding:.22rem .55rem;border-radius:999px;background:rgba(20,59,43,.10);color:var(--v370-green);font-size:.7rem;letter-spacing:.09em}
+.programme-entry h3{margin:0 0 .48rem;color:var(--v370-green-deep);font-family:'Cormorant Garamond',Georgia,serif;font-size:clamp(1.08rem,1.55vw,1.34rem);font-weight:700;line-height:1.23;text-decoration:none}
+.programme-description p{margin:.32rem 0;color:#483522;font-family:var(--sans);font-size:clamp(.94rem,1.08vw,1.02rem);font-weight:500;line-height:1.48}
+.programme-description p+p{margin-top:.55rem;padding:.55rem .65rem;border-left:3px solid rgba(161,83,73,.65);border-radius:0 7px 7px 0;background:rgba(161,83,73,.07);font-style:italic}
+.programme-place{font-size:.78rem}
+.programme-page-nav{bottom:1.25rem}
+
+/* Parcours : même page ancienne, grandes zones clairement séparées et carte contenue. */
+.parcours-grimoire{padding:clamp(3rem,6vw,5.5rem) clamp(.8rem,3vw,2rem) clamp(3.2rem,5vw,4.8rem)}
+.parcours-book{
+  display:grid;grid-template-columns:minmax(330px,.72fr) minmax(0,1.28fr);gap:clamp(1.1rem,2.2vw,1.8rem);
+  width:min(1320px,100%);margin:0 auto;padding:0 0 4.3rem;border:0;border-radius:0;background:transparent;box-shadow:none;
+}
+.parcours-book::before{display:none}
+.parcours-folio{
+  min-width:0;padding:clamp(1.5rem,3vw,2.7rem);border:1px solid rgba(111,75,31,.4);border-top:6px solid var(--v370-green);border-radius:18px!important;
+  background:linear-gradient(135deg,rgba(255,252,240,.94),rgba(236,217,174,.90)),var(--book-page-image);
+  background-size:auto,cover;box-shadow:var(--v370-shadow);overflow:hidden;
+}
+.parcours-folio::after{inset:10px;border-radius:11px}
+.parcours-folio-map{align-self:start}
+.parchment-map-figure{width:100%;max-width:100%;aspect-ratio:3/2;overflow:hidden;border:1px solid rgba(65,43,20,.4);border-radius:10px;box-shadow:0 14px 30px rgba(55,33,14,.24)}
+.parchment-map-figure picture,.parchment-map-figure img{max-width:100%}
+.parcours-page-nav{bottom:.65rem}
+
+/* Étapes : cartes fortes sur le fond parchemin complet, sans bords de livre qui débordent. */
+.sections{display:grid;gap:clamp(1.4rem,3vw,2.3rem);padding:clamp(2rem,4vw,3.5rem) 0 clamp(3rem,5vw,5rem)}
+.stage{
+  width:min(1100px,calc(100% - clamp(1rem,4vw,3rem)));margin:0 auto;padding-bottom:4rem;
+  border:1px solid rgba(101,69,32,.4);border-top:6px solid var(--v370-green);border-radius:20px;
+  background:linear-gradient(135deg,rgba(255,252,240,.94),rgba(236,218,176,.90));box-shadow:var(--v370-shadow);overflow:hidden;
+  scroll-margin-top:calc(4.25rem + env(safe-area-inset-top));
+}
+.stage-head{padding:clamp(1.1rem,3vw,1.8rem);background:linear-gradient(100deg,rgba(20,59,43,.12),rgba(255,248,225,.42));border-bottom:1px solid rgba(126,88,42,.28)}
+.stage-head h2,.parcours-heading h2,.parchment-map-heading h3,.memory-ribbon-heading h2{font-family:'Cinzel Decorative','Cormorant Garamond',Georgia,serif;font-weight:700}
+.stage-sub,.stage-cp{font-family:var(--sans)}
+.stage-body{padding:clamp(1.1rem,3vw,2rem);background:rgba(255,252,241,.38);font-family:var(--sans)}
+.stage.locked{filter:saturate(.72)}
+.galerie{width:min(1100px,calc(100% - clamp(1rem,4vw,3rem)));margin:2rem auto 3rem;border-top:6px solid var(--v370-green);background:linear-gradient(135deg,rgba(255,252,240,.94),rgba(236,218,176,.90));background-size:auto;box-shadow:var(--v370-shadow)}
+
+/* Bandeau : un seul titre, même police/taille/couleur que le titre remplacé. */
+.memory-ribbon{padding:2.8rem 0 3rem;background:linear-gradient(180deg,#0d3022,#061b13)}
+.memory-ribbon-heading h2{margin:0;color:#ead39c;font-size:clamp(1.35rem,3.4vw,2.25rem);letter-spacing:.04em}
+
+/* La navigation des pages arrive sous la bannière et non derrière elle. */
+.book-arrow{width:40px;height:34px;border-color:rgba(170,124,50,.72);background:linear-gradient(145deg,#24513c,#0d2c20)}
+
+@media (max-width:880px){
+  body:not(.book-closed){background-attachment:scroll;background-size:auto 100vh}
+  .programme-panel{border-radius:17px;padding-inline:1rem}
+  .programme-timeline{gap:1rem}
+  .programme-list{padding-left:3.35rem}
+  .programme-list::before{left:1.34rem}
+  .programme-marker{left:-3.42rem;width:2.72rem;height:2.72rem}
+  .parcours-book{display:flex;flex-direction:column;gap:1.1rem;max-width:760px;padding:0 0 4rem;background:transparent;box-shadow:none}
+  .parcours-folio-index{order:1}.parcours-folio-map{order:2}
+}
+
+@media (max-width:600px){
+  html{scroll-padding-top:calc(4rem + env(safe-area-inset-top))}
+  .programme-grimoire{padding:4.65rem .55rem 2rem}
+  .programme-panel{padding:1.55rem .68rem 4.35rem;border-top-width:6px;border-radius:15px}
+  .programme-panel::after{inset:7px;border-radius:10px}
+  .programme-heading{margin-bottom:1.35rem;padding:0 .45rem}
+  .programme-heading .eyebrow{font-size:.68rem}
+  .programme-heading h2{font-size:clamp(2.15rem,12vw,3.05rem);margin:.55rem 0 .45rem}
+  .programme-heading p{font-size:1rem;line-height:1.42}
+  .programme-timeline{display:block}
+  .programme-list{gap:1rem;padding-left:3.15rem}
+  .programme-list+ .programme-list{margin-top:1rem}
+  .programme-list::before{left:1.2rem;top:1.45rem;bottom:1.45rem;width:3px}
+  .programme-list:first-child::before{bottom:-1rem}
+  .programme-list:last-child::before{top:-1rem}
+  .programme-entry{padding:.95rem .82rem .95rem .95rem;border-left-width:4px;border-radius:12px}
+  .programme-marker{left:-3.12rem;top:.92rem;width:2.55rem;height:2.55rem;border-width:2px;box-shadow:0 0 0 3px var(--v370-gold),0 5px 10px rgba(49,31,15,.2)}
+  .programme-symbol{font-size:.9rem}.programme-marker small{font-size:.54rem}
+  .programme-entry h3{font-size:1.04rem;line-height:1.25;margin-bottom:.42rem}
+  .programme-description p{font-size:.91rem;line-height:1.46;margin:.28rem 0}
+  .programme-description p+p{padding:.5rem .55rem;margin-top:.5rem}
+  .programme-page-nav{bottom:.85rem}
+
+  .parcours-grimoire{padding:1.7rem .55rem 2.3rem}
+  .parcours-book{width:100%;padding:0 0 3.8rem;border:0;background:transparent;box-shadow:none}
+  .parcours-folio{width:100%;padding:1.35rem .72rem 1.2rem!important;border:1px solid rgba(111,75,31,.4)!important;border-top:6px solid var(--v370-green)!important;border-radius:14px!important;background:linear-gradient(135deg,rgba(255,252,240,.95),rgba(236,217,174,.91)),var(--book-page-image)!important;background-size:auto,cover!important;box-shadow:0 13px 28px rgba(54,34,17,.18)!important;overflow:hidden!important}
+  .parcours-folio-index{padding-bottom:1.15rem!important}.parcours-folio-map{padding-top:1.25rem!important}
+  .mobile-stage-window{border-radius:8px;background:rgba(255,252,239,.5)}
+  .parchment-map-figure{aspect-ratio:3/2;border-radius:7px}
+  .map-stage-detail{background:rgba(255,252,239,.72)}
+  .parcours-page-nav{bottom:.45rem}
+
+  .sections{padding:1.45rem 0 2.8rem;gap:1.2rem}
+  .stage{width:calc(100% - 1.1rem);padding-bottom:3.6rem;border-top-width:5px;border-radius:14px;scroll-margin-top:calc(4rem + env(safe-area-inset-top))}
+  .stage-head{padding:1rem .85rem}.stage-body{padding:1rem .85rem 1.25rem}
+  .galerie{width:calc(100% - 1.1rem);margin:1.3rem auto 2rem;padding:1.25rem .8rem 4.1rem;border-radius:14px}
+  .memory-ribbon{padding:2.2rem 0 2.5rem}
+  .memory-ribbon-heading h2{font-size:clamp(1.35rem,7vw,1.9rem)}
+}
+
+@media (prefers-reduced-motion:reduce){.programme-entry{transition:none}}
+
+
+/* =====================================================================
+   V3.8.0 — harmonisation visuelle, parcours simplifié et mobile renforcé
+   Référence : palette et typographies de la section Parcours.
+   ===================================================================== */
+:root{
+  --v380-green:#123b2b;
+  --v380-green-deep:#08261b;
+  --v380-gold:#aa7c32;
+  --v380-gold-light:#d7b86c;
+  --v380-ink:#39291b;
+  --v380-paper:#efe1bd;
+  --v380-paper-light:#fff8df;
+  --v380-paper-shadow:rgba(86,55,24,.18);
+  --v380-grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.72' numOctaves='3' seed='11'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='table' tableValues='0 .075'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.42'/%3E%3C/svg%3E");
+}
+
+/* Un seul fond continu : aucune rupture de couleur entre les chapitres. */
+body:not(.book-closed){
+  background-color:#dfc995;
+  background-image:
+    radial-gradient(circle at 18% 4%,rgba(255,250,224,.52),transparent 34rem),
+    linear-gradient(180deg,rgba(248,235,198,.90),rgba(218,192,137,.88)),
+    var(--v380-grain);
+  background-size:auto,auto,180px 180px;
+  background-position:center top;
+  background-attachment:fixed;
+}
+.programme-grimoire,.parcours-grimoire,.sections,.memory-ribbon,.galerie{
+  background:transparent!important;
+}
+.programme-grimoire::before,.parcours-grimoire::before,.sections::before{display:none!important}
+
+/* Même langage graphique partout : vert sapin, or ancien, parchemin discret. */
+.programme-panel,.parcours-folio,.stage,.galerie{
+  color:var(--v380-ink);
+  border-color:rgba(101,69,32,.42);
+  border-top-color:var(--v380-green);
+  background-color:var(--v380-paper);
+  background-image:
+    linear-gradient(135deg,rgba(255,252,238,.91),rgba(231,208,158,.84)),
+    var(--v380-grain);
+  background-size:auto,180px 180px;
+  background-position:center,0 0;
+  box-shadow:0 18px 38px var(--v380-paper-shadow),inset 0 0 38px rgba(112,73,27,.07);
+}
+.programme-entry,.form,.row,.map-stage-detail{
+  background-color:rgba(255,250,232,.88);
+  background-image:
+    linear-gradient(135deg,rgba(255,253,243,.70),rgba(235,216,174,.43)),
+    var(--v380-grain);
+  background-size:auto,180px 180px;
+}
+.programme-heading h2,.parcours-heading h2,.parchment-map-heading h3,
+.stage-head h2,.memory-ribbon-heading h2,.section-head h2{
+  color:var(--v380-green);
+  font-family:'Cinzel Decorative','Cormorant Garamond',Georgia,serif;
+  font-weight:700;
+}
+.programme-heading .eyebrow,.parcours-heading .eyebrow,.stage-cp,.map-kicker{
+  color:var(--v380-gold);
+}
+.programme-heading p,.parcours-lead,.stage-sub{font-family:'Cormorant Garamond',Georgia,serif;color:#5b4328}
+.programme-description,.stage-body,.form,.row{font-family:var(--sans);color:var(--v380-ink)}
+.stage-head{background:linear-gradient(100deg,rgba(18,59,43,.12),rgba(255,248,225,.42)),var(--v380-grain);background-size:auto,180px 180px}
+
+/* Le ruban photo reste une section, sans créer une bande de couleur coupée. */
+.memory-ribbon{padding-block:clamp(2.2rem,4vw,3.2rem)}
+.memory-ribbon-heading h2{color:var(--v380-green);text-shadow:0 1px rgba(255,250,229,.85)}
+.memory-ribbon .strip img{border-color:rgba(101,69,32,.42);background:#efe1bd}
+
+/* Suppression volontaire de toute navigation précédent/suivant : lecture verticale. */
+.book-page-nav{display:none!important}
+.programme-panel{padding-bottom:clamp(2rem,4vw,3.5rem)}
+.parcours-book{padding-bottom:0}
+.stage{padding-bottom:0}
+.galerie{padding-bottom:clamp(1.4rem,3vw,2.6rem)}
+
+/* Parcours : progression centrée et sélection portée directement par la liste. */
+.parcours-progress p{text-align:center;font-family:var(--sans);font-weight:650;letter-spacing:.015em}
+.parcours-book .cp{
+  overflow:hidden;
+  border-left:4px solid transparent;
+  touch-action:manipulation;
+}
+.parcours-book .cp.active{
+  border-color:var(--v380-gold);
+  border-left-color:var(--v380-gold-light);
+  background:
+    linear-gradient(100deg,rgba(8,38,27,.98),rgba(18,59,43,.94)),
+    var(--v380-grain);
+  box-shadow:0 9px 20px rgba(39,28,15,.22),inset 0 0 0 1px rgba(226,190,112,.18);
+  transform:translateX(3px);
+}
+.parcours-book .cp.active::after{
+  content:'✓';
+  position:absolute;
+  right:.62rem;
+  top:50%;
+  transform:translateY(-50%);
+  display:grid;
+  place-items:center;
+  width:1.35rem;
+  height:1.35rem;
+  border:1px solid rgba(244,218,158,.72);
+  border-radius:50%;
+  color:#f4d99a;
+  font:800 .76rem/1 var(--sans);
+}
+.parcours-book .cp.active > span:last-of-type{padding-right:1.55rem}
+.map-stage-detail{display:none!important}
+
+/* La carte reste intacte : aucune texture ou filtre ajouté sur l'image. */
+.parchment-map-figure,.parchment-map-figure picture,.parchment-map-figure img{
+  background-image:none!important;
+  filter:none!important;
+}
+
+/* Programme : cartes mieux contenues et ponctuation française sans débordement. */
+.programme-timeline,.programme-list,.programme-entry,.programme-entry-copy{min-width:0}
+.programme-entry h3,.programme-description,.programme-description p{
+  max-width:100%;
+  overflow-wrap:break-word;
+  word-break:normal;
+  hyphens:auto;
+  text-wrap:pretty;
+}
+.programme-entry h3{font-family:'Cormorant Garamond',Georgia,serif;font-weight:700}
+.programme-description p{font-family:var(--sans);font-weight:500}
+
+/* Image mobile V2 fournie : visuel vertical plein écran, sans étirement. */
+@media (max-width:600px){
+  .book-cover-screen{
+    padding:0!important;
+    place-items:center!important;
+    background:#020805!important;
+  }
+  .book-cover-screen::before{display:none!important}
+  .book-cover-screen::after{background:radial-gradient(circle at 50% 49%,transparent 38%,rgba(0,0,0,.40) 100%)!important}
+  .book-cover-hit{place-items:center!important}
+  .book-cover-art{
+    width:100vw!important;
+    height:100svh!important;
+    max-width:none!important;
+    max-height:none!important;
+    aspect-ratio:auto!important;
+    overflow:hidden!important;
+    filter:none!important;
+  }
+  .book-cover-visual,.book-cover-picture{width:100%!important;height:100%!important}
+  .book-cover-picture img{width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important}
+  .cover-inscription-localized{
+    left:var(--cover-title-x-mobile,57.5%)!important;
+    top:var(--cover-title-y-mobile,74%)!important;
+    width:60%!important;
+    font-size:var(--cover-title-size-mobile,16px)!important;
+  }
+
+  body:not(.book-closed){background-attachment:scroll}
+  .programme-grimoire{padding:4.55rem .55rem 1.6rem}
+  .programme-panel{padding:1.45rem .65rem 1.2rem}
+  .programme-panel::after{inset:7px}
+  .programme-heading{margin-bottom:1.15rem;padding-inline:.35rem}
+  .programme-heading h2{font-size:clamp(2rem,11vw,2.85rem)}
+  .programme-heading p{font-size:.98rem;line-height:1.42;text-wrap:balance}
+  .programme-list{gap:.82rem;padding-left:3rem}
+  .programme-list + .programme-list{margin-top:.82rem}
+  .programme-list::before{left:1.15rem}
+  .programme-marker{left:-3rem;top:.83rem;width:2.45rem;height:2.45rem}
+  .programme-entry{padding:.86rem .76rem .86rem .88rem;border-radius:11px}
+  .programme-entry h3{font-size:clamp(1rem,4.75vw,1.12rem);line-height:1.24;margin-bottom:.38rem}
+  .programme-description p{font-size:.9rem;line-height:1.45;margin:.25rem 0}
+  .programme-description p + p{padding:.48rem .52rem;margin-top:.45rem}
+
+  .parcours-grimoire{padding:1.35rem .55rem 1.8rem}
+  .parcours-book{gap:.9rem}
+  .parcours-folio{padding:1.25rem .7rem 1.05rem!important}
+  .parcours-heading{padding-inline:.2rem}
+  .parcours-progress{margin:.7rem auto 1rem}
+  .stage-index-title{margin-bottom:.58rem}
+
+  /* Les cinq étapes sont toutes visibles et sélectionnables sur smartphone. */
+  .mobile-stage-window{
+    height:auto!important;
+    overflow:visible!important;
+    border-block:1px solid rgba(126,88,42,.22);
+    background:rgba(255,252,239,.34);
+  }
+  .parcours-book .cp-panel{
+    display:grid!important;
+    grid-template-columns:1fr!important;
+    gap:.35rem!important;
+    width:100%!important;
+    padding:.18rem 0!important;
+    transform:none!important;
+    transition:none!important;
+  }
+  .parcours-book .cp{
+    display:grid!important;
+    flex:none!important;
+    width:100%!important;
+    min-height:52px!important;
+    max-height:none!important;
+    grid-template-columns:34px minmax(0,1fr)!important;
+    gap:.52rem!important;
+    padding:.42rem .48rem!important;
+  }
+  .parcours-book .cp[aria-hidden='true']{display:grid!important}
+  .parcours-book .cp-title,.parcours-book .cp-meta{
+    display:block;
+    white-space:normal;
+    overflow:visible;
+    text-overflow:clip;
+    overflow-wrap:anywhere;
+  }
+  .parcours-book .cp-title{font-size:.94rem;line-height:1.08}
+  .parcours-book .cp-meta{font-size:.66rem;line-height:1.2;margin-top:.12rem}
+  .parcours-book .cp.active{transform:none}
+  .parcours-book .cp.active::after{right:.42rem;width:1.2rem;height:1.2rem}
+  .parcours-book .cp.active > span:last-of-type{padding-right:1.32rem}
+  .parcours-folio-map{padding-top:1.05rem!important}
+  .parchment-map-figure{aspect-ratio:3/2}
+
+  .sections{padding:1.1rem 0 2.4rem}
+  .stage{width:calc(100% - 1.1rem);border-radius:14px}
+  .stage-head{padding:1rem .82rem}
+  .stage-body{padding:1rem .82rem 1.25rem}
+  .galerie{padding-bottom:1.4rem}
+}
+
+@media (max-width:370px){
+  .programme-list{padding-left:2.8rem}
+  .programme-marker{left:-2.8rem}
+  .programme-entry{padding-inline:.68rem}
+  .programme-entry h3{font-size:.98rem}
+  .programme-description p{font-size:.86rem}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .parcours-book .cp,.programme-entry{transition:none!important}
+}
+
+
+/* =====================================================================
+   V3.9.0 — contraste site/pages, chapitres unifiés et vieux parchemin
+   Référence visuelle : en-tête de la section Parcours.
+   ===================================================================== */
+:root{
+  --v390-site:#061810;
+  --v390-site-mid:#0b2a1e;
+  --v390-site-light:#154331;
+  --v390-paper:#ead9ae;
+  --v390-paper-light:#fff7da;
+  --v390-paper-dark:#c9aa6b;
+  --v390-ink:#3d2c1c;
+  --v390-green:#123b2b;
+  --v390-gold:#9f7938;
+  --v390-grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg fill='%236c4a26' fill-opacity='.055'%3E%3Ccircle cx='17' cy='28' r='.8'/%3E%3Ccircle cx='83' cy='11' r='.55'/%3E%3Ccircle cx='142' cy='67' r='.7'/%3E%3Ccircle cx='205' cy='34' r='.5'/%3E%3Ccircle cx='39' cy='151' r='.65'/%3E%3Ccircle cx='119' cy='188' r='.8'/%3E%3Ccircle cx='184' cy='136' r='.6'/%3E%3C/g%3E%3Cg fill='none' stroke='%2375522d' stroke-opacity='.035' stroke-width='.7'%3E%3Cpath d='M0 74c44 9 73-8 113 2s69 4 107-5'/%3E%3Cpath d='M0 164c52-7 92 11 139 1s56-4 81 1'/%3E%3C/g%3E%3C/svg%3E");
+  --v390-site-grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cg fill='%23d7b86c' fill-opacity='.035'%3E%3Ccircle cx='18' cy='31' r='.7'/%3E%3Ccircle cx='96' cy='17' r='.5'/%3E%3Ccircle cx='151' cy='82' r='.7'/%3E%3Ccircle cx='52' cy='143' r='.55'/%3E%3Ccircle cx='128' cy='161' r='.65'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* Le décor du site est désormais nettement distinct des pages de contenu. */
+body:not(.book-closed){
+  background-color:var(--v390-site);
+  background-image:
+    radial-gradient(circle at 18% 7%,rgba(49,112,80,.28),transparent 31rem),
+    radial-gradient(circle at 82% 32%,rgba(159,121,56,.10),transparent 28rem),
+    linear-gradient(150deg,var(--v390-site) 0,var(--v390-site-mid) 52%,#04110c 100%),
+    var(--v390-site-grain);
+  background-size:auto,auto,auto,180px 180px;
+  background-position:center top;
+  background-attachment:fixed;
+}
+.programme-grimoire,.parcours-grimoire,.sections,.memory-ribbon,.galerie{background:transparent!important}
+
+/* Pages et cartes : vieux parchemin texturé, lisible, avec relief discret. */
+.programme-panel,.parcours-folio,.stage,.galerie{
+  color:var(--v390-ink);
+  border-color:rgba(83,56,27,.55);
+  border-top-color:var(--v390-green);
+  background-color:var(--v390-paper);
+  background-image:
+    radial-gradient(circle at 12% 10%,rgba(255,255,245,.58),transparent 26%),
+    radial-gradient(circle at 88% 82%,rgba(112,70,25,.13),transparent 29%),
+    linear-gradient(112deg,rgba(255,247,218,.88),rgba(232,211,163,.84) 58%,rgba(211,181,121,.72)),
+    var(--v390-grain);
+  background-size:auto,auto,auto,220px 220px;
+  box-shadow:0 24px 58px rgba(0,0,0,.42),inset 0 0 44px rgba(76,47,19,.12);
+}
+.programme-panel::after,.parcours-folio::after{
+  border-color:rgba(92,61,29,.24);
+  box-shadow:inset 0 0 22px rgba(97,62,26,.05);
+}
+.programme-entry,.form,.row,.map-stage-detail{
+  background-color:rgba(255,248,222,.86);
+  background-image:
+    linear-gradient(135deg,rgba(255,253,239,.68),rgba(226,201,150,.35)),
+    var(--v390-grain);
+  background-size:auto,220px 220px;
+}
+
+/* Même signature de chapitre partout, calée sur « Le Parcours ». */
+.programme-heading .eyebrow,.parcours-heading .eyebrow,.stage-chapter{
+  display:inline-block;
+  margin:0;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:none;
+  color:var(--v390-gold);
+  font:700 .9rem/1.2 'Cormorant Garamond',Georgia,serif;
+  letter-spacing:.25em;
+  text-transform:uppercase;
+}
+.programme-heading .eyebrow::before,.programme-heading .eyebrow::after{display:none!important;content:none!important}
+.programme-heading h2,.parcours-heading h2,.stage-head h2{
+  color:var(--v390-green);
+  font-family:'Cinzel Decorative','Cormorant Garamond',Georgia,serif;
+  font-weight:700;
+  text-wrap:balance;
+}
+.programme-heading h2,.stage-head h2{margin:.38rem 0 .58rem}
+.programme-heading h2::after,.parcours-heading h2::after,.stage-head h2::after{
+  content:"";
+  display:block;
+  width:84px;
+  height:1px;
+  margin:.72rem auto 0;
+  background:linear-gradient(90deg,transparent,var(--v390-gold),transparent);
+}
+
+/* Sections Départ, Présence, Hébergement, Programme, Plan… : chapitres III et suivants. */
+.stage{overflow:hidden}
+.stage-head{
+  position:relative;
+  display:block;
+  padding:clamp(1.45rem,3.4vw,2.25rem) clamp(1rem,3.5vw,2.4rem) clamp(1.2rem,2.8vw,1.75rem);
+  text-align:center;
+  border-bottom:1px solid rgba(117,78,34,.34);
+  background:
+    linear-gradient(180deg,rgba(255,250,229,.46),rgba(216,188,132,.16)),
+    var(--v390-grain);
+  background-size:auto,220px 220px;
+}
+.stage-title-block{width:min(760px,100%);margin:0 auto}
+.stage-head h2{font-size:clamp(2rem,5vw,3.25rem);line-height:1.04}
+.stage-sub{margin:.2rem auto 0;max-width:42rem;font:italic 600 clamp(1rem,1.7vw,1.2rem)/1.38 'Cormorant Garamond',Georgia,serif;color:#5a4329}
+.stage-cp{margin:.8rem auto 0;color:#795a2c;font:700 .72rem/1.35 var(--sans);letter-spacing:.13em;text-transform:uppercase}
+.stage-num{display:none!important}
+.stage-head .badge-coin{position:absolute;right:1rem;top:1rem}
+.stage-body{background:rgba(255,249,229,.20);color:var(--v390-ink)}
+.stage.locked{filter:none;opacity:.86}
+.stage.locked .stage-head{background:linear-gradient(180deg,rgba(245,237,215,.50),rgba(196,182,149,.25)),var(--v390-grain);background-size:auto,220px 220px}
+.stage.locked h2,.stage.locked .stage-cp,.stage.locked .stage-chapter{color:#736653}
+
+/* Programme, Parcours et autres sections partagent maintenant exactement la même palette. */
+.programme-description p,.stage-body,.form,.row{color:var(--v390-ink)}
+.programme-time,.stage-cp,.map-kicker{color:var(--v390-gold)}
+.programme-entry{border-color:rgba(101,69,32,.32);border-left-color:var(--entry-accent,var(--v390-green))}
+.parcours-book .cp:not(.active){background:rgba(255,248,222,.55)}
+.parcours-book .cp.active{background:linear-gradient(100deg,rgba(8,38,27,.98),rgba(18,59,43,.94)),var(--v390-grain)}
+
+/* La carte géographique est volontairement exclue de tout effet papier supplémentaire. */
+.parchment-map-figure,.parchment-map-figure picture,.parchment-map-figure img{
+  background-image:none!important;
+  filter:none!important;
+}
+
+/* Le ruban reste sur le décor sombre : pas de faux raccord de parchemin. */
+.memory-ribbon-heading h2{color:#ead39c;text-shadow:0 2px 12px rgba(0,0,0,.35)}
+
+@media (max-width:880px){
+  body:not(.book-closed){background-attachment:scroll}
+}
+@media (max-width:600px){
+  .programme-grimoire{padding-top:4.55rem}
+  .programme-panel,.parcours-folio,.stage,.galerie{box-shadow:0 16px 34px rgba(0,0,0,.38),inset 0 0 30px rgba(76,47,19,.10)}
+  .programme-heading .eyebrow,.parcours-heading .eyebrow,.stage-chapter{font-size:.76rem;letter-spacing:.22em}
+  .stage-head{padding:1.35rem .86rem 1.05rem}
+  .stage-head h2{font-size:clamp(1.82rem,9.4vw,2.55rem);margin-top:.34rem}
+  .stage-head h2::after{margin-top:.58rem;width:70px}
+  .stage-sub{font-size:1rem;line-height:1.32}
+  .stage-cp{margin-top:.62rem;font-size:.64rem;letter-spacing:.09em}
+  .stage-head .badge-coin{right:.65rem;top:.65rem}
+  .sections{gap:1.45rem}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .book-cover-screen.is-opening .book-cover-art{filter:none!important}
+}
+
+
+/* =====================================================================
+   V3.11.0 — couverture immersive, Studio, or ancien et lisibilité renforcée
+   ===================================================================== */
+:root{
+  --v310-bronze:#b88b45;
+  --v310-bronze-deep:#7b5728;
+  --v310-bronze-light:#e3c37b;
+  --v310-forest:#123b2b;
+  --v310-body:'Alegreya Sans','Trebuchet MS',system-ui,sans-serif;
+}
+
+/* Inscription de couverture : même bronze que le sceau, taille pilotée par le Sheet. */
+.cover-inscription-localized{
+  font-size:var(--cover-title-size,22px)!important;
+}
+
+/* Compte à rebours de couverture : sobre, forestier et lisible sur les deux visuels. */
+.cover-countdown{
+  position:absolute;
+  z-index:5;
+  left:var(--cover-countdown-x,50%);
+  bottom:max(var(--cover-countdown-bottom,1rem),env(safe-area-inset-bottom));
+  transform:translateX(-50%) scale(var(--cover-countdown-scale,1));
+  transform-origin:50% 100%;
+  display:grid;
+  justify-items:center;
+  gap:.42rem;
+  width:min(92vw,520px);
+  padding:.7rem .95rem .78rem;
+  border:1px solid rgba(227,195,123,.58);
+  border-radius:17px;
+  background:linear-gradient(145deg,rgba(5,29,20,.92),rgba(12,54,39,.86));
+  box-shadow:0 16px 38px rgba(0,0,0,.42),inset 0 0 0 1px rgba(255,244,208,.08);
+  color:#f1dfb1;
+  pointer-events:none;
+  backdrop-filter:blur(5px);
+}
+.cover-countdown[hidden]{display:none!important}
+.cover-countdown-label{
+  color:var(--v310-bronze-light);
+  font:700 .68rem/1.1 'Cormorant Garamond',Georgia,serif;
+  letter-spacing:.22em;
+  text-transform:uppercase;
+}
+.cover-countdown-grid{display:grid;grid-template-columns:repeat(4,minmax(52px,1fr));gap:.3rem;width:100%}
+.cover-countdown-grid>span{display:grid;justify-items:center;padding:.12rem .45rem;border-left:1px solid rgba(227,195,123,.22)}
+.cover-countdown-grid>span:first-child{border-left:0}
+.cover-countdown-grid strong{font:700 clamp(1.15rem,2.3vw,1.75rem)/1 'Cinzel Decorative','Cormorant Garamond',serif;color:#fff3cf;text-shadow:0 2px 8px rgba(0,0,0,.4)}
+.cover-countdown-grid small{margin-top:.18rem;color:#d7c49a;font:600 .62rem/1 var(--v310-body);letter-spacing:.05em;text-transform:uppercase}
+
+/* Textes longs : une humaniste ronde, plus chaleureuse et moins solennelle que les titres. */
+.programme-description p,
+.stage-body,
+.stage-body p,
+.stage-body li,
+.row-desc,
+.timeline li,
+.form-legende,
+.q-aide,
+.choice .opt{
+  font-family:var(--v310-body);
+}
+.programme-description p,.stage-body p,.stage-body li,.row-desc{font-weight:500;letter-spacing:.006em}
+
+/* Date limite : disparition du rose/noir au profit du vert sapin et de l'or ancien. */
+.form-deadline{
+  border-color:rgba(184,139,69,.48);
+  border-left-color:var(--v310-bronze);
+  background:linear-gradient(135deg,rgba(255,249,226,.96),rgba(232,211,166,.82));
+  color:var(--v310-forest);
+}
+.form-deadline-icon{background:var(--v310-forest);color:#f0d99b;box-shadow:inset 0 0 0 1px rgba(227,195,123,.25)}
+.form-deadline-label{color:var(--v310-bronze-deep)}
+.form-deadline-date{color:var(--v310-forest)}
+
+/* Badges Nouveau des pages : format stable, sans fond étiré. */
+.stage-new,.stage .badge,.parcours-book .badge{background:var(--v310-bronze);color:#fff7df}
+.stage-new{display:inline-flex;width:auto;height:auto;align-items:center;justify-content:center;white-space:nowrap}
+
+/* Les pastilles « Nouveau » de la bannière passent du rose à l'or sur tous les écrans. */
+.nav-links .nl-badge{background:var(--v310-bronze);color:#fff8e3}
+@media (max-width:820px){
+  .nav-links a:not(.locked):not(.nl-gal){background:linear-gradient(145deg,var(--v310-bronze-light),var(--v310-bronze-deep));color:#fff9e8}
+  .nav-links a.current:not(.locked){background:var(--v310-bronze-light);color:#2f2517;box-shadow:0 0 0 2px #fff4d2}
+  .nav-links a .nl-badge{background:var(--v310-bronze)!important;border-color:#fff4d2!important}
+}
+
+@media (max-width:600px){
+  .cover-inscription-localized{font-size:var(--cover-title-size-mobile,16px)!important}
+  .cover-countdown{left:var(--cover-countdown-x-mobile,50%);bottom:max(var(--cover-countdown-bottom-mobile,.72rem),env(safe-area-inset-bottom));transform:translateX(-50%) scale(var(--cover-countdown-scale-mobile,1));width:calc(100vw - 1rem);padding:.58rem .65rem .64rem;border-radius:14px}
+  .cover-countdown-label{font-size:.59rem;letter-spacing:.17em}
+  .cover-countdown-grid{gap:.08rem}
+  .cover-countdown-grid>span{min-width:0;padding-inline:.22rem}
+  .cover-countdown-grid strong{font-size:clamp(1rem,5vw,1.35rem)}
+  .cover-countdown-grid small{font-size:.55rem}
+
+  /* Une zone est réservée au badge : il ne recouvre plus le chapitre ni le titre. */
+  .stage.is-new .stage-head{padding-top:3.25rem!important}
+  .stage-head .badge-coin{
+    display:inline-flex!important;
+    align-items:center;
+    justify-content:center;
+    position:absolute!important;
+    top:.72rem!important;
+    right:.72rem!important;
+    bottom:auto!important;
+    width:auto!important;
+    min-width:0!important;
+    height:auto!important;
+    margin:0!important;
+    padding:.24rem .52rem!important;
+    border-radius:999px!important;
+    background:var(--v310-bronze)!important;
+    color:#fff7df!important;
+    font-size:.56rem!important;
+    line-height:1.15!important;
+    letter-spacing:.07em!important;
+    white-space:nowrap!important;
+    animation:none!important;
+  }
+
+  /* Dans « Les cinq haltes », Nouveau reste en haut à droite de chaque étape. */
+  .parcours-book .cp.is-new{padding-right:4.75rem!important}
+  .parcours-book .cp .badge-coin{
+    display:inline-flex!important;
+    align-items:center;
+    justify-content:center;
+    position:absolute!important;
+    top:.38rem!important;
+    right:.42rem!important;
+    bottom:auto!important;
+    width:auto!important;
+    min-width:0!important;
+    height:auto!important;
+    margin:0!important;
+    padding:.2rem .42rem!important;
+    border-radius:999px!important;
+    background:var(--v310-bronze)!important;
+    color:#fff8e3!important;
+    font-size:.5rem!important;
+    line-height:1!important;
+    letter-spacing:.045em!important;
+    white-space:nowrap!important;
+    animation:none!important;
+  }
+}
+
+@media (prefers-reduced-motion:reduce){
+  .cover-inscription-localized{animation:none!important;background-position:50% 50%!important}
+}
+
+/* V3.11 : garde-fous appliqués uniquement lorsqu'une taille Studio diffère de 100 %. */
+.font-studio-scaled{overflow-wrap:anywhere;word-break:normal;max-width:100%}
+.cover-inscription-localized.font-studio-scaled{overflow-wrap:normal;max-width:none}
+
+
+/* =====================================================================
+   V3.13.1 — chrono validé : double bordure or, sans flou de composition.
+   La géométrie complète est définie dans index.html #cover-anchored-v3131.
+   ===================================================================== */
+.cover-countdown{
+  border-color:rgba(227,195,123,.92)!important;
+  outline:1px solid rgba(184,139,69,.78)!important;
+  outline-offset:3px!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+@media(max-width:600px){
+  .nav{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  .cover-countdown{outline-offset:2px!important}
+}
+/* =====================================================================
+   V3.16.0 — cohérence typographique et badges « Nouveau »
+   ===================================================================== */
+/* Aucun mot coupé en deux : ni césure automatique, ni coupure arbitraire.
+   Un retour à la ligne se fait toujours ENTRE deux mots ; « break-word » ne joue qu'en
+   dernier recours pour une chaîne plus longue que la ligne entière (adresse web, par ex.). */
+body *{hyphens:manual!important;-webkit-hyphens:manual!important;word-break:normal!important}
+body *:not(input):not(textarea){overflow-wrap:break-word!important}
+/* Titres et sous-titres : une ligne visée (taille ajustée par app.js > ajusterLignes). */
+.fit-mesure{white-space:nowrap!important;text-wrap:nowrap!important}
+.mot-insecable{white-space:nowrap}
+.fit-retour{text-wrap:balance!important}
+.programme-heading h2,.parcours-heading h2,.stage-head h2,.memory-ribbon-heading h2,
+.parchment-map-heading h3,.stage-index-title,.stage-sub{text-wrap:balance}
+/* Les étapes de la liste restent cliquables d'un seul geste vers leur section. */
+.parcours-book .cp,.map-pin{cursor:pointer}
+/* Badge « Nouveau » : UN SEUL badge visible par élément, quel que soit l'écran.
+   PC (> 820 px) : badge en ligne ; mobile (≤ 820 px) : badge en coin. */
+@media (min-width:821px){
+  .badge-coin{display:none!important}
+}
+@media (max-width:820px){
+  .badge-inline,.stage-new.badge-inline,.cp-title .badge-inline{display:none!important}
+}
+/* =====================================================================
+   V3.17.0
+   ===================================================================== */
+/* Parcours : « km X » reste sur la même ligne sur PC, passe à la ligne suivante sur mobile. */
+.progress-km{white-space:nowrap}
+@media (max-width:600px){
+  .parcours-progress .progress-km{display:block}
+}
+/* Badge « Nouveau » sur mobile : même clignotement léger que sur PC (animation « pulse »).
+   Un seul badge reste visible par élément (règles V3.16.0 inchangées). */
+@media (max-width:820px) and (prefers-reduced-motion:no-preference){
+  .badge-coin,.stage-head .badge-coin,.parcours-book .cp .badge-coin,
+  .nav-links a .nl-badge{animation:pulse 1.8s infinite!important}
+}
+/* =====================================================================
+   V3.18.0
+   ===================================================================== */
+/* Carte : étiquette sous la pastille pour les étapes du haut (BY UTMB jamais masqué). */
+.map-pin.label-bas .map-pin-label{bottom:auto;top:calc(100% + 8px);transform:translateX(-50%) translateY(-3px)}
+.map-pin.label-bas:hover .map-pin-label,.map-pin.label-bas:focus-visible .map-pin-label,.map-pin.label-bas.active .map-pin-label{transform:translateX(-50%) translateY(0)}
+/* Dossard épinglé en biais dans le coin de la section d'inscription. */
+.stage-dossard{position:absolute;z-index:3;top:1rem;right:1.1rem;width:122px;padding:0 0 .5rem;text-align:center;pointer-events:none;
+  transform:rotate(7deg);transform-origin:70% 20%;color:#123b2b;
+  background:linear-gradient(160deg,#fcf5df,#ead7a9);border:1px solid rgba(120,84,39,.6);border-radius:6px;
+  box-shadow:0 9px 18px rgba(40,25,10,.3)}
+.stage-dossard::before,.stage-dossard::after{content:"";position:absolute;top:5px;width:6px;height:6px;border-radius:50%;
+  background:#efe4c6;border:1px solid #7a5a2e;box-shadow:0 1px 1px rgba(0,0,0,.35);pointer-events:none}
+.stage-dossard::before{left:6px}.stage-dossard::after{right:6px}
+.stage-dossard .sd-top{display:block;border-radius:5px 5px 0 0;padding:.42rem 13px .36rem;white-space:nowrap!important;overflow:hidden;text-overflow:clip;background:linear-gradient(90deg,#0d3324,#1d5440);color:#e3c37b;
+  font:700 .55rem/1 'Cinzel Decorative','Cormorant Garamond',serif;letter-spacing:.1em;border-bottom:2px solid #b88b45}
+.stage-dossard .sd-num{display:block;margin-top:.3rem;font:700 2.15rem/1 'Cinzel Decorative','Cormorant Garamond',serif;color:#123b2b;letter-spacing:.02em}
+.stage-dossard .sd-nom{display:block;padding:.15rem .5rem 0;font:700 .5rem/1.1 var(--sans);letter-spacing:.04em;text-transform:uppercase;color:#7b5728;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stage.has-dossard .badge-coin,.stage.has-dossard .stage-new{display:none!important}
+@media (max-width:900px){
+  .stage.has-dossard .stage-head{padding-top:5.4rem!important}
+  .stage-dossard{width:96px;top:.7rem;right:.8rem}
+  .stage-dossard .sd-num{font-size:1.65rem}
+  .stage-dossard .sd-top{font-size:.48rem;letter-spacing:.04em;padding-inline:12px}
+}
+/* Bouton d'envoi : discret tant que les réponses obligatoires manquent, rose vif dès qu'il est prêt. */
+.form .btn-gold[type=submit]{opacity:.78;filter:saturate(.55);transition:opacity .25s,filter .25s,background .25s,box-shadow .25s,transform .2s}
+.form .btn-gold[type=submit]{position:relative}
+.form .btn-gold[type=submit].pret{opacity:1;filter:none;color:#fff;background:linear-gradient(135deg,#de7b88,#b54a62);
+  box-shadow:0 12px 26px -10px rgba(181,74,98,.85)}
+.form .btn-gold[type=submit].pret:hover{background:linear-gradient(135deg,#e88a96,#a63f57)}
+/* Halo pulsé : opacité + échelle uniquement (léger pour le téléphone). */
+.form .btn-gold[type=submit].pret::after{content:"";position:absolute;inset:-3px;border-radius:inherit;pointer-events:none;
+  border:2px solid rgba(222,123,136,.75);animation:btn-pret 1.8s ease-out infinite}
+@keyframes btn-pret{0%{opacity:.85;transform:scale(1)}100%{opacity:0;transform:scale(1.14,1.35)}}
+.form .btn-gold[type=submit]:disabled::after{animation:none;opacity:0}
+/* D+ : l'unité reste « m » même dans les lignes en capitales. */
+.dplus{text-transform:none}
+/* Pied de page : boutons Coach côte à côte. */
+.footer .coach-toggle{margin-inline:.25rem}
+/* =====================================================================
+   V3.19.0
+   ===================================================================== */
+/* Bannière : étapes masquées sur la couverture et pendant le prologue ; elles apparaissent
+   à l'arrivée sur la Préface. Logo et drapeaux restent visibles. */
+#navLinks{transition:opacity .5s ease,visibility 0s linear 0s}
+body.book-closed #navLinks,body.book-opening #navLinks,body.prologue-ouvert #navLinks{
+  opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s ease,visibility 0s linear .2s}
+@media (prefers-reduced-motion:reduce){#navLinks{transition:opacity .5s ease!important}}
+/* =====================================================================
+   V3.20.0
+   ===================================================================== */
+/* Émojis : toujours droits, même dans un texte en italique. */
+.emoji-droit{font-style:normal!important;font-synthesis:none}
+/* Bannière : « Installer l'appli » juste à droite des drapeaux. */
+.nav-row .btn-install{margin-left:.1rem}
+/* Préface — 7e étape : le lieu du mariage. */
+.programme-entry-lieu{--entry-accent:#9f7938;background-image:linear-gradient(135deg,rgba(255,250,232,.95),rgba(232,211,163,.75))}
+.programme-lieu-btn{display:inline-flex;align-items:center;gap:.5rem;margin-top:.7rem;padding:.55rem 1rem;border-radius:999px;
+  border:1px solid rgba(159,121,56,.75);background:linear-gradient(145deg,#174a36,#0b2c20);color:#f4dfa6;
+  font:700 .85rem/1 var(--v310-body,var(--sans));letter-spacing:.02em;text-decoration:none;
+  box-shadow:0 6px 14px rgba(38,24,12,.25),inset 0 0 0 1px rgba(231,195,121,.18);transition:transform .18s,box-shadow .18s}
+.programme-lieu-btn:hover,.programme-lieu-btn:focus-visible{transform:translateY(-2px);box-shadow:0 9px 18px rgba(38,24,12,.32),0 0 0 2px rgba(202,163,88,.4);color:#fff3cf}
+.programme-lieu-btn:focus-visible{outline:2px solid #d7aa5b;outline-offset:2px}
+.programme-lieu-btn .pl-ico{font-size:1rem;line-height:1}
+@media (max-width:600px){.programme-lieu-btn{font-size:.82rem;padding:.5rem .9rem}}
