@@ -637,6 +637,11 @@
   /* V3.28.0 — mention « Réponse enregistrée » posée en biais en haut à droite de la section Hébergement
      dès qu'une réponse est mémorisée sur l'appareil (formulaire « hebergement »). */
   function majTamponsSections() {
+    /* V3.29.0 — mention discrète sous chaque bouton d'envoi : réponse déjà enregistrée depuis cet appareil */
+    const faits = formsFaits();
+    document.querySelectorAll('form.form').forEach(f => {
+      const m = f.querySelector('.form-deja'); if (m) m.hidden = !faits[f.dataset.type];
+    });
     document.querySelectorAll('.stage-tampon').forEach(x => x.remove());
     document.querySelectorAll('.stage.has-tampon').forEach(s => s.classList.remove('has-tampon'));
     if (!DATA || !formsFaits().hebergement) return;
@@ -859,6 +864,7 @@
       <p class="form-legende"><span class="req">*</span> ${esc(t('requis'))}</p>
       <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
       <button class="btn btn-gold" type="submit">${esc(t(form === 'presence' ? 'f_valider' : 'f_envoyer'))}</button>
+      <p class="form-deja" hidden>${esc(t('deja_repondu'))}</p>
       <p class="form-msg" aria-live="polite"></p>${formOff()}
     </form>`;
   }

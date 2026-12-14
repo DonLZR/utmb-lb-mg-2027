@@ -1,4 +1,4 @@
-# BROCÉLIANDE — code complet (V3.28.0)
+# BROCÉLIANDE — code complet (V3.29.0)
 
 > À réinjecter en début de conversation avant chaque nouvelle demande.
 > Contient l'intégralité du code des fichiers suivis. `cles.js` est volontairement **exclu** (clés privées, jamais partagé).
@@ -128,6 +128,10 @@
 - Formulaire Hébergement envoyé : confirmation par Merlin (événement coach « hebergement », 3 messages tirés au sort FR/IT/ES, hochement de tête + petit saut). Remplace l’ancien événement « matos » (le rappel matos reste dans le message sous le formulaire). Respecte les réglages Coach (masqué / réduire les animations = pas d’apparition).
 - Section Hébergement : mention « ✓ Réponse enregistrée » / « ✓ Risposta registrata » / « ✓ Respuesta registrada » en biais (6°) en haut à droite dès que formsFaits().hebergement existe (app.js > majTamponsSections) ; une seule ligne garantie (nowrap + app.js > ajusterTampons) ; badge « Nouveau » masqué dans cette section ; en-tête rehaussé ≤ 900 px.
 
+## 4 quindecies. V3.29.0
+
+- Formulaires (Départ, Hébergement, formulaire:x) : mention « ✓ Vous avez déjà répondu depuis cet appareil. » / « ✓ Avete già risposto da questo dispositivo. » / « ✓ Ya respondieron desde este dispositivo. » sous le bouton d’envoi, affichée si formsFaits()[type] existe (app.js > majTamponsSections, i18n deja_repondu, style.css .form-deja). Mise à jour au rendu, après envoi et après vérification auprès du Sheet.
+
 ## 5. Points ouverts
 - Onglet Corrections_traduction : vérifier qu’aucune ligne ne remplace « Alloggi » / « Stazione di rifornimento » par une autre forme (les corrections s’appliquent après le dictionnaire).
 
@@ -165,7 +169,7 @@
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://script.googleusercontent.com">
   <link rel="dns-prefetch" href="https://unpkg.com">
-  <link rel="stylesheet" href="style.css?v=3.28.0">
+  <link rel="stylesheet" href="style.css?v=3.29.0">
 
   <!-- V3.11.0 — couverture responsive, Studio et entrée cinématique -->
   <style id="cover-v350">
@@ -707,12 +711,12 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="cles.js?v=3.28.0"></script>
-  <script src="config.js?v=3.28.0"></script>
-  <script src="i18n.js?v=3.28.0"></script>
-  <script src="prologue.js?v=3.28.0"></script>
-  <script src="cover.js?v=3.28.0"></script>
-  <script src="app.js?v=3.28.0"></script>
+  <script src="cles.js?v=3.29.0"></script>
+  <script src="config.js?v=3.29.0"></script>
+  <script src="i18n.js?v=3.29.0"></script>
+  <script src="prologue.js?v=3.29.0"></script>
+  <script src="cover.js?v=3.29.0"></script>
+  <script src="app.js?v=3.29.0"></script>
 </body>
 </html>
 ~~~~
@@ -2780,6 +2784,12 @@ body.book-closed #navLinks,body.book-opening #navLinks,body.prologue-ouvert #nav
   .stage-tampon{top:.75rem;right:.8rem;padding:.3rem .55rem}
   .stage-tampon .st-txt{font-size:.62rem;letter-spacing:.04em}
 }
+/* =====================================================================
+   V3.29.0
+   ===================================================================== */
+/* Mention sous le bouton d'envoi : l'invité a déjà répondu depuis cet appareil. */
+.form-deja{margin:-.35rem 0 0;text-align:center;color:#1d5440;font:600 .8rem/1.35 var(--v310-body,var(--sans))}
+.form-deja[hidden]{display:none!important}
 ~~~~
 
 ### `config.js`
@@ -2792,7 +2802,7 @@ body.book-closed #navLinks,body.book-opening #navLinks,body.prologue-ouvert #nav
    V3.14.0 : accueil, inscription et chrono sont pilotés par coverAnchors.
    ========================================================= */
 window.UTMB_CONFIG = {
-  version: "3.28.0",
+  version: "3.29.0",
 
   /* Secours local haute qualité : conservé pour compatibilité avec l’ancien hero masqué. */
   heroFallback: "assets/images/hero-couple-original.jpg",
@@ -3025,7 +3035,7 @@ installer: "📲 Installer l'appli", installer_court: "Installer l'appli", insta
       indice_form: "🔓 Se débloque dès que vous aurez répondu à « {t} ».",
     toast_dossard: "🏅 Dossard attribué — rendez-vous sur la ligne de départ !",
     coach_off: "🐾 Masquer Coach", coach_on: "🐾 Faire revenir Coach", coach_embeter: "😈 Embêter le coach",
-    dossard_aria: "Votre dossard : n° {n}", tampon_heb: "✓ Réponse enregistrée",
+    dossard_aria: "Votre dossard : n° {n}", tampon_heb: "✓ Réponse enregistrée", deja_repondu: "✓ Vous avez déjà répondu depuis cet appareil.",
     map_title: "Terres de légendes", map_alt: "Carte parchemin des Terres de légendes", map_aria: "Carte interactive du parcours de Brocéliande",
     stages_aria: "Étapes du parcours", programme_aria: "Les sept moments du week-end",
     lieu_titre: "Le Domaine des Hayes", lieu_desc: "Tout se joue au cœur de la forêt de Brocéliande, à Maxent (35380). Repérez le terrain avant le grand jour : GPS chargé, frontale facultative !", lieu_btn: "Repérage", lieu_aria: "Repérage : le Domaine des Hayes dans Google Maps (nouvel onglet)", cover_section_aria: "Couverture du grimoire BROCÉLIANDE",
@@ -3079,7 +3089,7 @@ installer: "📲 Installa l'app", installer_court: "Installa l'app", installe: "
       indice_form: "🔓 Si sblocca non appena avrete risposto a « {t} ».",
     toast_dossard: "🏅 Pettorale assegnato — ci vediamo alla partenza!",
     coach_off: "🐾 Nascondi Coach", coach_on: "🐾 Richiama Coach", coach_embeter: "😈 Stuzzica il coach",
-    dossard_aria: "Il tuo pettorale: n. {n}", tampon_heb: "✓ Risposta registrata",
+    dossard_aria: "Il tuo pettorale: n. {n}", tampon_heb: "✓ Risposta registrata", deja_repondu: "✓ Avete già risposto da questo dispositivo.",
     map_title: "Terre di leggende", map_alt: "Mappa su pergamena delle Terre di leggende", map_aria: "Mappa interattiva del percorso di Brocéliande",
     stages_aria: "Tappe del percorso", programme_aria: "I sette momenti del fine settimana",
     lieu_titre: "Il Domaine des Hayes", lieu_desc: "Tutto si gioca nel cuore della foresta di Brocéliande, a Maxent (35380). Fate una ricognizione prima del grande giorno: GPS carico, frontale facoltativa!", lieu_btn: "Ricognizione", lieu_aria: "Ricognizione: il Domaine des Hayes su Google Maps (nuova scheda)", cover_section_aria: "Copertina del grimorio BROCÉLIANDE",
@@ -3133,7 +3143,7 @@ installer: "📲 Instalar la app", installer_court: "Instalar la app", installe:
       indice_form: "🔓 Se desbloquea en cuanto respondan a « {t} ».",
     toast_dossard: "🏅 Dorsal asignado — ¡nos vemos en la largada!",
     coach_off: "🐾 Ocultar Coach", coach_on: "🐾 Traer de vuelta a Coach", coach_embeter: "😈 Molestar al coach",
-    dossard_aria: "Tu dorsal: n.º {n}", tampon_heb: "✓ Respuesta registrada",
+    dossard_aria: "Tu dorsal: n.º {n}", tampon_heb: "✓ Respuesta registrada", deja_repondu: "✓ Ya respondieron desde este dispositivo.",
     map_title: "Tierras de leyendas", map_alt: "Mapa en pergamino de las Tierras de leyendas", map_aria: "Mapa interactivo del recorrido de Brocéliande",
     stages_aria: "Etapas del recorrido", programme_aria: "Los siete momentos del fin de semana",
     lieu_titre: "El Domaine des Hayes", lieu_desc: "Todo se juega en el corazón del bosque de Brocéliande, en Maxent (35380). Reconozcan el terreno antes del gran día: GPS cargado, ¡linterna frontal opcional!", lieu_btn: "Reconocimiento", lieu_aria: "Reconocimiento: el Domaine des Hayes en Google Maps (nueva pestaña)", cover_section_aria: "Portada del grimorio BROCÉLIANDE",
@@ -4577,6 +4587,11 @@ window.UTMB_SHEET_I18N_CP = {
   /* V3.28.0 — mention « Réponse enregistrée » posée en biais en haut à droite de la section Hébergement
      dès qu'une réponse est mémorisée sur l'appareil (formulaire « hebergement »). */
   function majTamponsSections() {
+    /* V3.29.0 — mention discrète sous chaque bouton d'envoi : réponse déjà enregistrée depuis cet appareil */
+    const faits = formsFaits();
+    document.querySelectorAll('form.form').forEach(f => {
+      const m = f.querySelector('.form-deja'); if (m) m.hidden = !faits[f.dataset.type];
+    });
     document.querySelectorAll('.stage-tampon').forEach(x => x.remove());
     document.querySelectorAll('.stage.has-tampon').forEach(s => s.classList.remove('has-tampon'));
     if (!DATA || !formsFaits().hebergement) return;
@@ -4799,6 +4814,7 @@ window.UTMB_SHEET_I18N_CP = {
       <p class="form-legende"><span class="req">*</span> ${esc(t('requis'))}</p>
       <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
       <button class="btn btn-gold" type="submit">${esc(t(form === 'presence' ? 'f_valider' : 'f_envoyer'))}</button>
+      <p class="form-deja" hidden>${esc(t('deja_repondu'))}</p>
       <p class="form-msg" aria-live="polite"></p>${formOff()}
     </form>`;
   }
@@ -5562,10 +5578,10 @@ window.UTMB_SHEET_I18N_CP = {
 ~~~~javascript
 /* BROCÉLIANDE — service worker (appli installable + secours hors ligne)
    Stratégie « réseau d'abord » : les mises à jour du site sont toujours prises en compte. */
-const CACHE = 'utmb-broceliande-v3.28.0';
+const CACHE = 'utmb-broceliande-v3.29.0';
 const BASE = [
-  './', 'index.html', 'style.css?v=3.28.0', 'app.js?v=3.28.0', 'i18n.js?v=3.28.0',
-  'config.js?v=3.28.0', 'cover.js?v=3.28.0', 'prologue.js?v=3.28.0', 'manifest.webmanifest',
+  './', 'index.html', 'style.css?v=3.29.0', 'app.js?v=3.29.0', 'i18n.js?v=3.29.0',
+  'config.js?v=3.29.0', 'cover.js?v=3.29.0', 'prologue.js?v=3.29.0', 'manifest.webmanifest',
   'icons/icon-192.png', 'assets/cover/cover-main-v333.png', 'assets/cover/Accueil_Mobile_Reference_V2.0.jpg',
   'assets/book/page-vierge.webp', 'assets/book/page-vierge-gauche.webp', 'assets/book/parchment-full-v370.webp',
   'assets/map/carte-broceliande.webp'

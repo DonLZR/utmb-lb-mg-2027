@@ -2058,4 +2058,10 @@ body.book-closed #navLinks,body.book-opening #navLinks,body.prologue-ouvert #nav
   .stage-tampon{top:.75rem;right:.8rem;padding:.3rem .55rem}
   .stage-tampon .st-txt{font-size:.62rem;letter-spacing:.04em}
 }
+/* =====================================================================
+   V3.29.0
+   ===================================================================== */
+/* Mention sous le bouton d'envoi : l'invité a déjà répondu depuis cet appareil. */
+.form-deja{margin:-.35rem 0 0;text-align:center;color:#1d5440;font:600 .8rem/1.35 var(--v310-body,var(--sans))}
+.form-deja[hidden]{display:none!important}
 
