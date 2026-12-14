@@ -2035,4 +2035,10 @@ body.book-closed #navLinks,body.book-opening #navLinks,body.prologue-ouvert #nav
 /* D+ : même taille que le reste de la ligne (aucune taille propre, y compris réglages Studio
    ou ajustement « une ligne ») ; s'il faut passer à la ligne, tout le dénivelé passe dessous. */
 .dplus{font-size:inherit!important;white-space:nowrap}
+/* =====================================================================
+   V3.27.0
+   ===================================================================== */
+/* Libellé toujours centré dans les boutons-pastilles (« Valider mon inscription », « Envoyer »,
+   « Entrer sur le parcours »…), y compris quand le bouton occupe toute la largeur du formulaire. */
+.btn{justify-content:center;text-align:center}
 

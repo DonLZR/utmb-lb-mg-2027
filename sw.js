@@ -1,9 +1,9 @@
 /* BROCÉLIANDE — service worker (appli installable + secours hors ligne)
    Stratégie « réseau d'abord » : les mises à jour du site sont toujours prises en compte. */
-const CACHE = 'utmb-broceliande-v3.26.0';
+const CACHE = 'utmb-broceliande-v3.27.0';
 const BASE = [
-  './', 'index.html', 'style.css?v=3.26.0', 'app.js?v=3.26.0', 'i18n.js?v=3.26.0',
-  'config.js?v=3.26.0', 'cover.js?v=3.26.0', 'prologue.js?v=3.26.0', 'manifest.webmanifest',
+  './', 'index.html', 'style.css?v=3.27.0', 'app.js?v=3.27.0', 'i18n.js?v=3.27.0',
+  'config.js?v=3.27.0', 'cover.js?v=3.27.0', 'prologue.js?v=3.27.0', 'manifest.webmanifest',
   'icons/icon-192.png', 'assets/cover/cover-main-v333.png', 'assets/cover/Accueil_Mobile_Reference_V2.0.jpg',
   'assets/book/page-vierge.webp', 'assets/book/page-vierge-gauche.webp', 'assets/book/parchment-full-v370.webp',
   'assets/map/carte-broceliande.webp'

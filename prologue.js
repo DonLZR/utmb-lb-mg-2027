@@ -1,4 +1,4 @@
-/* BROCÉLIANDE V3.21.0 — Prologue interactif de Merlin.
+/* BROCÉLIANDE V3.27.0 — Prologue interactif de Merlin.
    S'intercale entre l'ouverture du grimoire (couverture) et le Programme.
    - Dialogue façon jeu vidéo : boîte de dialogue + effet machine à écrire.
    - Module autonome : styles injectés à la 1re lecture, aucune dépendance.
@@ -34,7 +34,7 @@
         'Nos deux amis de la nature ont trouvé qu’un mariage ressemblait drôlement à un ultra-trail. Ils ont donc fait appel à mes services pour organiser l’**UTMB Brocéliande** ! L’Ultra Trail du Mariage Bossi, seule course du circuit mondial où le ravito final se sert en **coupe de champagne** !🥂',
         'Brocéliande ? C’est **mon jardin** ; j’y ai coaché Arthur et ses zigotos, je peux bien te coacher, toi.\n\nCe grimoire sera ton **carnet de course** : chaque nouvelle page te rapprochera de l’arrivée. Festin assuré !',
         'Ici, l’échauffement s’appelle l’**apéro**, et il est obligatoire ! Commence par la **Préface** pour découvrir le déroulé du week-end, puis jette un œil à la **carte du Parcours** : chaque halte y est indiquée.',
-        'Confirme d’abord ta présence pour recevoir ton **dossard**, puis organise ton hébergement. Les autres étapes se débloquent au fil des semaines : guette le badge **Nouveau** !',
+        'Confirme d’abord ta présence pour recevoir ton **dossard**, puis organise ton hébergement. Les autres étapes se débloquent au fil des semaines : guette le badge **Nouveau** !\n\nN’hésite pas à installer l’app sur ton téléphone pour optimiser ta prépa (repère le 📲).',
         'Rendez-vous sur la ligne de départ (ou d’arrivée 🤪) : le **{lieu}**, à Maxent (35380), au cœur de la forêt de Brocéliande. [Jette un œil !]({lienLieu}) D’ici là, chausse tes plus belles baskets et garde le rythme.\nPrêt ? Alors, que l’aventure commence !'
       ]
     },
@@ -48,7 +48,7 @@
         'I nostri due amanti della natura hanno pensato che un matrimonio somigliasse parecchio a un ultra-trail. Così si sono affidati a me per organizzare l’**UTMB Brocéliande**! L’Ultra Trail du Mariage Bossi, l’unica gara del circuito mondiale dove l’ultimo ristoro si serve in **flûte di champagne**!\uD83E\uDD42',
         'Brocéliande? È **il mio giardino**: qui ho allenato Artù e la sua banda di scalmanati: figurati se non posso allenare te!\n\nQuesto grimorio sarà il tuo **diario di gara**: ogni nuova pagina ti avvicinerà al traguardo. Banchetto assicurato!',
         'Qui il riscaldamento si chiama **aperitivo**, ed è obbligatorio! Comincia dalla **Prefazione** per scoprire lo svolgimento del weekend, poi dai un’occhiata alla **mappa del Percorso**: ogni tappa è segnata.',
-          'Prima di tutto conferma la tua presenza per ricevere il tuo **pettorale**, poi organizza il tuo alloggio. Le altre tappe si sbloccano col passare delle settimane: tieni d’occhio il badge **Nuovo**!',
+          'Prima di tutto conferma la tua presenza per ricevere il tuo **pettorale**, poi organizza il tuo alloggio. Le altre tappe si sbloccano col passare delle settimane: tieni d’occhio il badge **Nuovo**!\n\nNon esitare a installare l’app sul tuo telefono per ottimizzare la tua preparazione (cerca il 📲).',
         'Appuntamento sulla linea di partenza (o d’arrivo \uD83E\uDD2A): il **{lieu}**, a Maxent (35380), nel cuore della foresta di Brocéliande. [Dai un’occhiata!]({lienLieu}) Nel frattempo, allaccia le tue scarpe più belle e mantieni il ritmo.\nPronto? Allora, che l’avventura abbia inizio!'
       ]
     },
@@ -62,7 +62,7 @@
         'Nuestros dos amantes de la naturaleza encontraron que un matrimonio se parecía harto a un ultra-trail. Así que me encargaron organizar el **UTMB Brocéliande**. ¡El Ultra Trail du Mariage Bossi, la única carrera del circuito mundial donde el último avituallamiento se sirve en **copa de champaña**!\uD83E\uDD42',
         '¿Brocéliande? Es **mi jardín**: aquí entrené al rey Arturo y a su pandilla de chiflados, así que entrenarte a ti es pan comido.\n\nEste grimorio será tu **libreta de carrera**: cada nueva página te acercará a la meta. ¡Banquete asegurado!',
         'Aquí el calentamiento se llama **la previa**, ¡y es obligatoria! Empieza por el **Prefacio** para descubrir cómo será el fin de semana, y luego échale un vistazo al **mapa del Recorrido**: cada parada está marcada.',
-          'Primero confirma tu asistencia para recibir tu **dorsal**, y luego organiza tu alojamiento. Las demás etapas se desbloquean con el paso de las semanas: ¡atento a la insignia **Nuevo**!',
+          'Primero confirma tu asistencia para recibir tu **dorsal**, y luego organiza tu alojamiento. Las demás etapas se desbloquean con el paso de las semanas: ¡atento a la insignia **Nuevo**!\n\nNo dudes en instalar la app en tu teléfono para optimizar tu preparación (busca el 📲).',
         'Nos vemos en la largada (¿o en la meta? \uD83E\uDD2A): el **{lieu}**, en Maxent (35380), en el corazón del bosque de Brocéliande. [¡Échale un vistazo!]({lienLieu}) Mientras tanto, ponte tus zapatillas más bonitas y mantén el ritmo.\n¿Listo? ¡Entonces, que comience la aventura!'
       ]
     }

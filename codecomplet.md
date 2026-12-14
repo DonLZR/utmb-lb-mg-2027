@@ -1,4 +1,4 @@
-# BROCÉLIANDE — code complet (V3.26.0)
+# BROCÉLIANDE — code complet (V3.27.0)
 
 > À réinjecter en début de conversation avant chaque nouvelle demande.
 > Contient l'intégralité du code des fichiers suivis. `cles.js` est volontairement **exclu** (clés privées, jamais partagé).
@@ -118,6 +118,11 @@
 - D+ (sections et liste des étapes) : même taille que le reste de la ligne. Cause : le Studio typographique redimensionnait le span .dplus seul (son parent div .stage-cp n'étant pas dans sa liste) ; correctif app.js > appliquerTypographieStudio (comparaison avec la taille réelle du parent) + style.css `.dplus{font-size:inherit!important}`.
 - Retour à la ligne : le D+ est un bloc insécable (« 2 758m D+ » entier) et le « · » reste collé au texte précédent (séparateur `\u00A0· `) : en cas de besoin, tout le dénivelé passe sur la ligne suivante.
 
+## 4 terdecies. V3.27.0
+
+- Prologue, bulle 6 : phrase FR ajoutée par Lorenzo sur l’installation de l’app (« N’hésite pas à installer l’app… (repère le 📲) ») ; traduite en IT (« Non esitare a installare l’app… (cerca il 📲) ») et ES (« No dudes en instalar la app… (busca el 📲) »).
+- Boutons-pastilles (.btn : « Valider mon inscription », « Envoyer », « Entrer sur le parcours »…) : libellé toujours centré (justify-content/text-align center), y compris en pleine largeur.
+
 ## 5. Points ouverts
 - Onglet Corrections_traduction : vérifier qu’aucune ligne ne remplace « Alloggi » / « Stazione di rifornimento » par une autre forme (les corrections s’appliquent après le dictionnaire).
 
@@ -155,7 +160,7 @@
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://script.googleusercontent.com">
   <link rel="dns-prefetch" href="https://unpkg.com">
-  <link rel="stylesheet" href="style.css?v=3.26.0">
+  <link rel="stylesheet" href="style.css?v=3.27.0">
 
   <!-- V3.11.0 — couverture responsive, Studio et entrée cinématique -->
   <style id="cover-v350">
@@ -697,12 +702,12 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="cles.js?v=3.26.0"></script>
-  <script src="config.js?v=3.26.0"></script>
-  <script src="i18n.js?v=3.26.0"></script>
-  <script src="prologue.js?v=3.26.0"></script>
-  <script src="cover.js?v=3.26.0"></script>
-  <script src="app.js?v=3.26.0"></script>
+  <script src="cles.js?v=3.27.0"></script>
+  <script src="config.js?v=3.27.0"></script>
+  <script src="i18n.js?v=3.27.0"></script>
+  <script src="prologue.js?v=3.27.0"></script>
+  <script src="cover.js?v=3.27.0"></script>
+  <script src="app.js?v=3.27.0"></script>
 </body>
 </html>
 ~~~~
@@ -2747,6 +2752,12 @@ body.book-closed #navLinks,body.book-opening #navLinks,body.prologue-ouvert #nav
 /* D+ : même taille que le reste de la ligne (aucune taille propre, y compris réglages Studio
    ou ajustement « une ligne ») ; s'il faut passer à la ligne, tout le dénivelé passe dessous. */
 .dplus{font-size:inherit!important;white-space:nowrap}
+/* =====================================================================
+   V3.27.0
+   ===================================================================== */
+/* Libellé toujours centré dans les boutons-pastilles (« Valider mon inscription », « Envoyer »,
+   « Entrer sur le parcours »…), y compris quand le bouton occupe toute la largeur du formulaire. */
+.btn{justify-content:center;text-align:center}
 ~~~~
 
 ### `config.js`
@@ -2759,7 +2770,7 @@ body.book-closed #navLinks,body.book-opening #navLinks,body.prologue-ouvert #nav
    V3.14.0 : accueil, inscription et chrono sont pilotés par coverAnchors.
    ========================================================= */
 window.UTMB_CONFIG = {
-  version: "3.26.0",
+  version: "3.27.0",
 
   /* Secours local haute qualité : conservé pour compatibilité avec l’ancien hero masqué. */
   heroFallback: "assets/images/hero-couple-original.jpg",
@@ -3176,7 +3187,7 @@ window.UTMB_SHEET_I18N_CP = {
 ### `prologue.js`
 
 ~~~~javascript
-/* BROCÉLIANDE V3.21.0 — Prologue interactif de Merlin.
+/* BROCÉLIANDE V3.27.0 — Prologue interactif de Merlin.
    S'intercale entre l'ouverture du grimoire (couverture) et le Programme.
    - Dialogue façon jeu vidéo : boîte de dialogue + effet machine à écrire.
    - Module autonome : styles injectés à la 1re lecture, aucune dépendance.
@@ -3212,7 +3223,7 @@ window.UTMB_SHEET_I18N_CP = {
         'Nos deux amis de la nature ont trouvé qu’un mariage ressemblait drôlement à un ultra-trail. Ils ont donc fait appel à mes services pour organiser l’**UTMB Brocéliande** ! L’Ultra Trail du Mariage Bossi, seule course du circuit mondial où le ravito final se sert en **coupe de champagne** !🥂',
         'Brocéliande ? C’est **mon jardin** ; j’y ai coaché Arthur et ses zigotos, je peux bien te coacher, toi.\n\nCe grimoire sera ton **carnet de course** : chaque nouvelle page te rapprochera de l’arrivée. Festin assuré !',
         'Ici, l’échauffement s’appelle l’**apéro**, et il est obligatoire ! Commence par la **Préface** pour découvrir le déroulé du week-end, puis jette un œil à la **carte du Parcours** : chaque halte y est indiquée.',
-        'Confirme d’abord ta présence pour recevoir ton **dossard**, puis organise ton hébergement. Les autres étapes se débloquent au fil des semaines : guette le badge **Nouveau** !',
+        'Confirme d’abord ta présence pour recevoir ton **dossard**, puis organise ton hébergement. Les autres étapes se débloquent au fil des semaines : guette le badge **Nouveau** !\n\nN’hésite pas à installer l’app sur ton téléphone pour optimiser ta prépa (repère le 📲)',
         'Rendez-vous sur la ligne de départ (ou d’arrivée 🤪) : le **{lieu}**, à Maxent (35380), au cœur de la forêt de Brocéliande. [Jette un œil !]({lienLieu}) D’ici là, chausse tes plus belles baskets et garde le rythme.\nPrêt ? Alors, que l’aventure commence !'
       ]
     },
@@ -3226,7 +3237,7 @@ window.UTMB_SHEET_I18N_CP = {
         'I nostri due amanti della natura hanno pensato che un matrimonio somigliasse parecchio a un ultra-trail. Così si sono affidati a me per organizzare l’**UTMB Brocéliande**! L’Ultra Trail du Mariage Bossi, l’unica gara del circuito mondiale dove l’ultimo ristoro si serve in **flûte di champagne**!\uD83E\uDD42',
         'Brocéliande? È **il mio giardino**: qui ho allenato Artù e la sua banda di scalmanati: figurati se non posso allenare te!\n\nQuesto grimorio sarà il tuo **diario di gara**: ogni nuova pagina ti avvicinerà al traguardo. Banchetto assicurato!',
         'Qui il riscaldamento si chiama **aperitivo**, ed è obbligatorio! Comincia dalla **Prefazione** per scoprire lo svolgimento del weekend, poi dai un’occhiata alla **mappa del Percorso**: ogni tappa è segnata.',
-          'Prima di tutto conferma la tua presenza per ricevere il tuo **pettorale**, poi organizza il tuo alloggio. Le altre tappe si sbloccano col passare delle settimane: tieni d’occhio il badge **Nuovo**!',
+          'Prima di tutto conferma la tua presenza per ricevere il tuo **pettorale**, poi organizza il tuo alloggio. Le altre tappe si sbloccano col passare delle settimane: tieni d’occhio il badge **Nuovo**!\n\nNon esitare a installare l’app sul tuo telefono per ottimizzare la tua preparazione (cerca il 📲)',
         'Appuntamento sulla linea di partenza (o d’arrivo \uD83E\uDD2A): il **{lieu}**, a Maxent (35380), nel cuore della foresta di Brocéliande. [Dai un’occhiata!]({lienLieu}) Nel frattempo, allaccia le tue scarpe più belle e mantieni il ritmo.\nPronto? Allora, che l’avventura abbia inizio!'
       ]
     },
@@ -3240,7 +3251,7 @@ window.UTMB_SHEET_I18N_CP = {
         'Nuestros dos amantes de la naturaleza encontraron que un matrimonio se parecía harto a un ultra-trail. Así que me encargaron organizar el **UTMB Brocéliande**. ¡El Ultra Trail du Mariage Bossi, la única carrera del circuito mundial donde el último avituallamiento se sirve en **copa de champaña**!\uD83E\uDD42',
         '¿Brocéliande? Es **mi jardín**: aquí entrené al rey Arturo y a su pandilla de chiflados, así que entrenarte a ti es pan comido.\n\nEste grimorio será tu **libreta de carrera**: cada nueva página te acercará a la meta. ¡Banquete asegurado!',
         'Aquí el calentamiento se llama **la previa**, ¡y es obligatoria! Empieza por el **Prefacio** para descubrir cómo será el fin de semana, y luego échale un vistazo al **mapa del Recorrido**: cada parada está marcada.',
-          'Primero confirma tu asistencia para recibir tu **dorsal**, y luego organiza tu alojamiento. Las demás etapas se desbloquean con el paso de las semanas: ¡atento a la insignia **Nuevo**!',
+          'Primero confirma tu asistencia para recibir tu **dorsal**, y luego organiza tu alojamiento. Las demás etapas se desbloquean con el paso de las semanas: ¡atento a la insignia **Nuevo**!\n\nNo dudes en instalar la app en tu teléfono para optimizar tu preparación (busca el 📲)',
         'Nos vemos en la largada (¿o en la meta? \uD83E\uDD2A): el **{lieu}**, en Maxent (35380), en el corazón del bosque de Brocéliande. [¡Échale un vistazo!]({lienLieu}) Mientras tanto, ponte tus zapatillas más bonitas y mantén el ritmo.\n¿Listo? ¡Entonces, que comience la aventura!'
       ]
     }
@@ -5503,10 +5514,10 @@ window.UTMB_SHEET_I18N_CP = {
 ~~~~javascript
 /* BROCÉLIANDE — service worker (appli installable + secours hors ligne)
    Stratégie « réseau d'abord » : les mises à jour du site sont toujours prises en compte. */
-const CACHE = 'utmb-broceliande-v3.26.0';
+const CACHE = 'utmb-broceliande-v3.27.0';
 const BASE = [
-  './', 'index.html', 'style.css?v=3.26.0', 'app.js?v=3.26.0', 'i18n.js?v=3.26.0',
-  'config.js?v=3.26.0', 'cover.js?v=3.26.0', 'prologue.js?v=3.26.0', 'manifest.webmanifest',
+  './', 'index.html', 'style.css?v=3.27.0', 'app.js?v=3.27.0', 'i18n.js?v=3.27.0',
+  'config.js?v=3.27.0', 'cover.js?v=3.27.0', 'prologue.js?v=3.27.0', 'manifest.webmanifest',
   'icons/icon-192.png', 'assets/cover/cover-main-v333.png', 'assets/cover/Accueil_Mobile_Reference_V2.0.jpg',
   'assets/book/page-vierge.webp', 'assets/book/page-vierge-gauche.webp', 'assets/book/parchment-full-v370.webp',
   'assets/map/carte-broceliande.webp'
