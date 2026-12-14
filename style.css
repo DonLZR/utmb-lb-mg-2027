@@ -2041,4 +2041,21 @@ body.book-closed #navLinks,body.book-opening #navLinks,body.prologue-ouvert #nav
 /* Libellé toujours centré dans les boutons-pastilles (« Valider mon inscription », « Envoyer »,
    « Entrer sur le parcours »…), y compris quand le bouton occupe toute la largeur du formulaire. */
 .btn{justify-content:center;text-align:center}
+/* =====================================================================
+   V3.28.0
+   ===================================================================== */
+/* Section Hébergement : mention « Réponse enregistrée » façon tampon, en biais en haut à droite.
+   Une seule ligne garantie (nowrap + réduction auto par app.js > ajusterTampons). */
+.stage-tampon{position:absolute;z-index:3;top:1.05rem;right:1.1rem;max-width:min(230px,calc(100% - 2rem));
+  transform:rotate(6deg);transform-origin:80% 30%;pointer-events:none;
+  padding:.38rem .7rem;border:2px solid #1d5440;outline:1px solid rgba(29,84,64,.45);outline-offset:2px;border-radius:7px;
+  background:linear-gradient(160deg,rgba(252,245,223,.96),rgba(234,215,169,.94));box-shadow:0 6px 14px rgba(40,25,10,.22)}
+.stage-tampon .st-txt{display:block;overflow:hidden;white-space:nowrap!important;text-overflow:clip;
+  font:700 .72rem/1 'Cinzel Decorative','Cormorant Garamond',Georgia,serif;letter-spacing:.06em;text-transform:uppercase;color:#1d5440}
+.stage.has-tampon .badge-coin,.stage.has-tampon .stage-new{display:none!important}
+@media (max-width:900px){
+  .stage.has-tampon .stage-head{padding-top:3.6rem!important}
+  .stage-tampon{top:.75rem;right:.8rem;padding:.3rem .55rem}
+  .stage-tampon .st-txt{font-size:.62rem;letter-spacing:.04em}
+}
 

@@ -2,6 +2,7 @@
    V3.17.0 : le défilement n'écourte plus l'apparition (Merlin reste à sa place à l'écran
    et repart à la fin de son animation) ; il ne part plus vite que si l'invité commence à écrire.
    Bulle sur une seule ligne, émoji compris ; sinon, l'émoji reste collé au dernier mot.
+   V3.28.0 : événement « hebergement » (confirmation après envoi du formulaire Hébergement).
    Module chargé À LA DEMANDE uniquement (jamais au démarrage de la page) par app.js.
    1 seule image (coach.webp) + animations Web Animations API (transform / opacity).
    7 animations : coucou, jumelles, montre, ravito (aléatoires) + dossard, deblocage, matos (événements). */
@@ -22,6 +23,7 @@
           dossard: ['Bienvenue dans la course ! 🏅', 'Bienvenue dans la course ! Dossard n° {n} 🏅'],
           deblocage: ['Nouveau passage débloqué ! 🔓', 'Nouveau passage débloqué : {t} ! 🔓'],
           matos: ['N\'oublie pas de vérifier ton matos ! 🎒'],
+          hebergement: ['Base vie validée, c\'est noté ! 🛏️', 'Ton couchage est enregistré ! 🛏️', 'Bien reçu pour la base vie ! ⛺'],
           embeter: ['Quoi encore ?! 😤', 'J\'ai pas l\'impression que tu sois prêt… 🤨', 'Tu crois que ton dossard va courir tout seul ? 🏃', 'Hé ! Je suis en pleine sieste de récup ! 😴'],
           voir: 'Voir', masquer: 'Masquer Coach' },
     it: { coucou: ['Ciao! 👋', 'Ciao a tutti! 👋', 'Ancora qui? Anch\'io! 😄'],
@@ -31,6 +33,7 @@
           dossard: ['Benvenuti in gara! 🏅', 'Benvenuti in gara! Pettorale n. {n} 🏅'],
           deblocage: ['Nuovo passaggio sbloccato! 🔓', 'Nuovo passaggio sbloccato: {t}! 🔓'],
           matos: ['Non dimenticare di controllare l\'attrezzatura! 🎒'],
+          hebergement: ['Base vita confermata, preso nota! 🛏️', 'Il tuo alloggio è registrato! 🛏️', 'Ricevuto per la base vita! ⛺'],
           embeter: ['Che c\'è ancora?! 😤', 'Non mi sembri molto pronto… 🤨', 'Pensi che il pettorale corra da solo? 🏃', 'Ehi! Sono in pieno pisolino di recupero! 😴'],
           voir: 'Vedi', masquer: 'Nascondi Coach' },
     es: { coucou: ['¡Hola! 👋', '¡Hola a todos! 👋', '¿Siguen ahí? ¡Yo también! 😄'],
@@ -40,6 +43,7 @@
           dossard: ['¡Bienvenidos a la carrera! 🏅', '¡Bienvenidos a la carrera! Dorsal n.º {n} 🏅'],
           deblocage: ['¡Nuevo punto desbloqueado! 🔓', '¡Nuevo punto desbloqueado: {t}! 🔓'],
           matos: ['¡No olvides revisar tu equipo! 🎒'],
+          hebergement: ['¡Base de vida confirmada, anotado! 🛏️', '¡Tu alojamiento quedó registrado! 🛏️', '¡Recibido para la base de vida! ⛺'],
           embeter: ['¡¿Qué pasa ahora?! 😤', 'No te veo muy listo… 🤨', '¿Crees que el dorsal va a correr solo? 🏃', '¡Oye! ¡Estoy en plena siesta de recuperación! 😴'],
           voir: 'Ver', masquer: 'Ocultar Coach' }
   };
@@ -54,6 +58,8 @@
     dossard:   { cote: 'bas',    duree: 4600 },
     deblocage: { cote: 'any',    duree: 4600 },
     matos:     { cote: 'bas',    duree: 4200 },
+    /* V3.28.0 — confirmation après envoi du formulaire Hébergement */
+    hebergement: { cote: 'bas',  duree: 4400 },
     /* V3.18.0 — « Embêter le coach » (bouton du pied de page) : un message par animation */
     agace:     { cote: 'any',    duree: 3400 },
     impatient: { cote: 'gauche', duree: 3600 },
@@ -301,6 +307,12 @@
         return img.animate([
           { transform: 'scaleX(1)' }, { transform: 'scaleX(-1)', offset: .15 }, { transform: 'scaleX(-1) rotate(4deg)', offset: .45 },
           { transform: 'scaleX(-1) rotate(-2deg)', offset: .8 }, { transform: 'scaleX(1)' }], { duration: 2300, easing: 'ease-in-out' });
+      case 'hebergement': // hoche la tête, satisfait, puis petit saut
+        return img.animate([
+          { transform: 'translateY(0) rotate(0)' }, { transform: 'translateY(0) rotate(-5deg)', offset: .15 },
+          { transform: 'translateY(0) rotate(4deg)', offset: .3 }, { transform: 'translateY(0) rotate(-3deg)', offset: .45 },
+          { transform: 'translateY(0) rotate(0) scale(1.05,.94)', offset: .6 }, { transform: 'translateY(-26px) scale(.97,1.04)', offset: .78 },
+          { transform: 'translateY(0) scale(1,1)' }], { duration: 1600, easing: 'ease-in-out' });
       case 'matos':    // fouille son sac : petites secousses
         return img.animate([R(0), R(3), R(-3), R(3), R(-3), R(0)].map(t => ({ transform: t })), { duration: 1400, easing: 'ease-in-out', delay: 300 });
     }
@@ -421,6 +433,7 @@
       let txt = L[0];
       if (type === 'dossard' && info && info.n) txt = L[1].replace('{n}', String(info.n).padStart(3, '0'));
       if (type === 'deblocage' && info && info.t) txt = L[1].replace('{t}', info.t);
+      if (type === 'hebergement') txt = pick(L);
       const opts = { prioritaire: true };
       if (type === 'deblocage' && info && info.id && ctx.goTo) opts.go = () => ctx.goTo(info.id);
       if (type === 'deblocage') opts.libre = true;

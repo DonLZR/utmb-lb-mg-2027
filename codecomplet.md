@@ -1,4 +1,4 @@
-# BROCÉLIANDE — code complet (V3.27.0)
+# BROCÉLIANDE — code complet (V3.28.0)
 
 > À réinjecter en début de conversation avant chaque nouvelle demande.
 > Contient l'intégralité du code des fichiers suivis. `cles.js` est volontairement **exclu** (clés privées, jamais partagé).
@@ -123,6 +123,11 @@
 - Prologue, bulle 6 : phrase FR ajoutée par Lorenzo sur l’installation de l’app (« N’hésite pas à installer l’app… (repère le 📲) ») ; traduite en IT (« Non esitare a installare l’app… (cerca il 📲) ») et ES (« No dudes en instalar la app… (busca el 📲) »).
 - Boutons-pastilles (.btn : « Valider mon inscription », « Envoyer », « Entrer sur le parcours »…) : libellé toujours centré (justify-content/text-align center), y compris en pleine largeur.
 
+## 4 quaterdecies. V3.28.0
+
+- Formulaire Hébergement envoyé : confirmation par Merlin (événement coach « hebergement », 3 messages tirés au sort FR/IT/ES, hochement de tête + petit saut). Remplace l’ancien événement « matos » (le rappel matos reste dans le message sous le formulaire). Respecte les réglages Coach (masqué / réduire les animations = pas d’apparition).
+- Section Hébergement : mention « ✓ Réponse enregistrée » / « ✓ Risposta registrata » / « ✓ Respuesta registrada » en biais (6°) en haut à droite dès que formsFaits().hebergement existe (app.js > majTamponsSections) ; une seule ligne garantie (nowrap + app.js > ajusterTampons) ; badge « Nouveau » masqué dans cette section ; en-tête rehaussé ≤ 900 px.
+
 ## 5. Points ouverts
 - Onglet Corrections_traduction : vérifier qu’aucune ligne ne remplace « Alloggi » / « Stazione di rifornimento » par une autre forme (les corrections s’appliquent après le dictionnaire).
 
@@ -160,7 +165,7 @@
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://script.googleusercontent.com">
   <link rel="dns-prefetch" href="https://unpkg.com">
-  <link rel="stylesheet" href="style.css?v=3.27.0">
+  <link rel="stylesheet" href="style.css?v=3.28.0">
 
   <!-- V3.11.0 — couverture responsive, Studio et entrée cinématique -->
   <style id="cover-v350">
@@ -702,12 +707,12 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="cles.js?v=3.27.0"></script>
-  <script src="config.js?v=3.27.0"></script>
-  <script src="i18n.js?v=3.27.0"></script>
-  <script src="prologue.js?v=3.27.0"></script>
-  <script src="cover.js?v=3.27.0"></script>
-  <script src="app.js?v=3.27.0"></script>
+  <script src="cles.js?v=3.28.0"></script>
+  <script src="config.js?v=3.28.0"></script>
+  <script src="i18n.js?v=3.28.0"></script>
+  <script src="prologue.js?v=3.28.0"></script>
+  <script src="cover.js?v=3.28.0"></script>
+  <script src="app.js?v=3.28.0"></script>
 </body>
 </html>
 ~~~~
@@ -2758,6 +2763,23 @@ body.book-closed #navLinks,body.book-opening #navLinks,body.prologue-ouvert #nav
 /* Libellé toujours centré dans les boutons-pastilles (« Valider mon inscription », « Envoyer »,
    « Entrer sur le parcours »…), y compris quand le bouton occupe toute la largeur du formulaire. */
 .btn{justify-content:center;text-align:center}
+/* =====================================================================
+   V3.28.0
+   ===================================================================== */
+/* Section Hébergement : mention « Réponse enregistrée » façon tampon, en biais en haut à droite.
+   Une seule ligne garantie (nowrap + réduction auto par app.js > ajusterTampons). */
+.stage-tampon{position:absolute;z-index:3;top:1.05rem;right:1.1rem;max-width:min(230px,calc(100% - 2rem));
+  transform:rotate(6deg);transform-origin:80% 30%;pointer-events:none;
+  padding:.38rem .7rem;border:2px solid #1d5440;outline:1px solid rgba(29,84,64,.45);outline-offset:2px;border-radius:7px;
+  background:linear-gradient(160deg,rgba(252,245,223,.96),rgba(234,215,169,.94));box-shadow:0 6px 14px rgba(40,25,10,.22)}
+.stage-tampon .st-txt{display:block;overflow:hidden;white-space:nowrap!important;text-overflow:clip;
+  font:700 .72rem/1 'Cinzel Decorative','Cormorant Garamond',Georgia,serif;letter-spacing:.06em;text-transform:uppercase;color:#1d5440}
+.stage.has-tampon .badge-coin,.stage.has-tampon .stage-new{display:none!important}
+@media (max-width:900px){
+  .stage.has-tampon .stage-head{padding-top:3.6rem!important}
+  .stage-tampon{top:.75rem;right:.8rem;padding:.3rem .55rem}
+  .stage-tampon .st-txt{font-size:.62rem;letter-spacing:.04em}
+}
 ~~~~
 
 ### `config.js`
@@ -2770,7 +2792,7 @@ body.book-closed #navLinks,body.book-opening #navLinks,body.prologue-ouvert #nav
    V3.14.0 : accueil, inscription et chrono sont pilotés par coverAnchors.
    ========================================================= */
 window.UTMB_CONFIG = {
-  version: "3.27.0",
+  version: "3.28.0",
 
   /* Secours local haute qualité : conservé pour compatibilité avec l’ancien hero masqué. */
   heroFallback: "assets/images/hero-couple-original.jpg",
@@ -3003,7 +3025,7 @@ installer: "📲 Installer l'appli", installer_court: "Installer l'appli", insta
       indice_form: "🔓 Se débloque dès que vous aurez répondu à « {t} ».",
     toast_dossard: "🏅 Dossard attribué — rendez-vous sur la ligne de départ !",
     coach_off: "🐾 Masquer Coach", coach_on: "🐾 Faire revenir Coach", coach_embeter: "😈 Embêter le coach",
-    dossard_aria: "Votre dossard : n° {n}",
+    dossard_aria: "Votre dossard : n° {n}", tampon_heb: "✓ Réponse enregistrée",
     map_title: "Terres de légendes", map_alt: "Carte parchemin des Terres de légendes", map_aria: "Carte interactive du parcours de Brocéliande",
     stages_aria: "Étapes du parcours", programme_aria: "Les sept moments du week-end",
     lieu_titre: "Le Domaine des Hayes", lieu_desc: "Tout se joue au cœur de la forêt de Brocéliande, à Maxent (35380). Repérez le terrain avant le grand jour : GPS chargé, frontale facultative !", lieu_btn: "Repérage", lieu_aria: "Repérage : le Domaine des Hayes dans Google Maps (nouvel onglet)", cover_section_aria: "Couverture du grimoire BROCÉLIANDE",
@@ -3057,7 +3079,7 @@ installer: "📲 Installa l'app", installer_court: "Installa l'app", installe: "
       indice_form: "🔓 Si sblocca non appena avrete risposto a « {t} ».",
     toast_dossard: "🏅 Pettorale assegnato — ci vediamo alla partenza!",
     coach_off: "🐾 Nascondi Coach", coach_on: "🐾 Richiama Coach", coach_embeter: "😈 Stuzzica il coach",
-    dossard_aria: "Il tuo pettorale: n. {n}",
+    dossard_aria: "Il tuo pettorale: n. {n}", tampon_heb: "✓ Risposta registrata",
     map_title: "Terre di leggende", map_alt: "Mappa su pergamena delle Terre di leggende", map_aria: "Mappa interattiva del percorso di Brocéliande",
     stages_aria: "Tappe del percorso", programme_aria: "I sette momenti del fine settimana",
     lieu_titre: "Il Domaine des Hayes", lieu_desc: "Tutto si gioca nel cuore della foresta di Brocéliande, a Maxent (35380). Fate una ricognizione prima del grande giorno: GPS carico, frontale facoltativa!", lieu_btn: "Ricognizione", lieu_aria: "Ricognizione: il Domaine des Hayes su Google Maps (nuova scheda)", cover_section_aria: "Copertina del grimorio BROCÉLIANDE",
@@ -3111,7 +3133,7 @@ installer: "📲 Instalar la app", installer_court: "Instalar la app", installe:
       indice_form: "🔓 Se desbloquea en cuanto respondan a « {t} ».",
     toast_dossard: "🏅 Dorsal asignado — ¡nos vemos en la largada!",
     coach_off: "🐾 Ocultar Coach", coach_on: "🐾 Traer de vuelta a Coach", coach_embeter: "😈 Molestar al coach",
-    dossard_aria: "Tu dorsal: n.º {n}",
+    dossard_aria: "Tu dorsal: n.º {n}", tampon_heb: "✓ Respuesta registrada",
     map_title: "Tierras de leyendas", map_alt: "Mapa en pergamino de las Tierras de leyendas", map_aria: "Mapa interactivo del recorrido de Brocéliande",
     stages_aria: "Etapas del recorrido", programme_aria: "Los siete momentos del fin de semana",
     lieu_titre: "El Domaine des Hayes", lieu_desc: "Todo se juega en el corazón del bosque de Brocéliande, en Maxent (35380). Reconozcan el terreno antes del gran día: GPS cargado, ¡linterna frontal opcional!", lieu_btn: "Reconocimiento", lieu_aria: "Reconocimiento: el Domaine des Hayes en Google Maps (nueva pestaña)", cover_section_aria: "Portada del grimorio BROCÉLIANDE",
@@ -4375,7 +4397,7 @@ window.UTMB_SHEET_I18N_CP = {
       }
       el.classList.remove('fit-mesure');
     }));
-    ajusterDossard();
+    ajusterDossard(); ajusterTampons();
   }
   /* Mots composés (« Dites-nous », « week-end »…) : jamais coupés au trait d'union.
      Ponctuation française : « Oui », « : », « ! »… ne se retrouvent jamais seuls en début de ligne. */
@@ -4551,6 +4573,29 @@ window.UTMB_SHEET_I18N_CP = {
       `<span class="sd-nom" aria-hidden="true">${esc(d.nom || 'UTMB')}</span>`;
     head.appendChild(el); sec.classList.add('has-dossard');
     ajusterDossard();
+  }
+  /* V3.28.0 — mention « Réponse enregistrée » posée en biais en haut à droite de la section Hébergement
+     dès qu'une réponse est mémorisée sur l'appareil (formulaire « hebergement »). */
+  function majTamponsSections() {
+    document.querySelectorAll('.stage-tampon').forEach(x => x.remove());
+    document.querySelectorAll('.stage.has-tampon').forEach(s => s.classList.remove('has-tampon'));
+    if (!DATA || !formsFaits().hebergement) return;
+    const e = DATA.etapes.find(x => norm(x.type) === 'hebergement'); if (!e) return;
+    const sec = document.getElementById(e.id); if (!sec || sec.classList.contains('locked')) return;
+    const head = sec.querySelector('.stage-head'); if (!head) return;
+    const el = document.createElement('div');
+    el.className = 'stage-tampon'; el.setAttribute('role', 'note');
+    el.innerHTML = `<span class="st-txt">${esc(t('tampon_heb'))}</span>`;
+    head.appendChild(el); sec.classList.add('has-tampon');
+    ajusterTampons();
+  }
+  /* Toujours sur une ligne : taille réduite juste ce qu'il faut si la mention déborde. */
+  function ajusterTampons() {
+    document.querySelectorAll('.stage-tampon .st-txt').forEach(el => {
+      el.style.fontSize = '';
+      let taille = parseFloat(getComputedStyle(el).fontSize) || 11, n = 0;
+      while (el.scrollWidth > el.clientWidth + .5 && taille > 7 && n++ < 30) { taille -= .25; el.style.fontSize = taille + 'px'; }
+    });
   }
   /* V3.22.0 — « BROCÉLIANDE » toujours sur une seule ligne dans le bandeau du dossard :
      si le mot déborde (police, écran, zoom), sa taille est réduite juste ce qu'il faut. */
@@ -4881,6 +4926,7 @@ window.UTMB_SHEET_I18N_CP = {
     }).join('');
     initForms();
     majDossardSection();
+    majTamponsSections();
   }
 
   function hasGalerie() { return photos('galerie').length > 0; }
@@ -4941,9 +4987,10 @@ window.UTMB_SHEET_I18N_CP = {
         } else {
           if (form === 'presence') { localStorage.removeItem(DOSSARD_KEY); hideDossard(); }   // réponse « Non » : pas de dossard
           texte = form === 'hebergement' ? t('ok') + ' ' + t('ok_matos') : t('ok');
-          if (form === 'hebergement') coachEvent('matos');
+          if (form === 'hebergement') coachEvent('hebergement');          // V3.28.0 — confirmation par Merlin
         }
-        msg.textContent = texte; msg.classList.add('ok');
+          msg.textContent = texte; msg.classList.add('ok');
+          majTamponsSections();
         /* Une section dépend de ce formulaire ? On la débloque tout de suite */
         if (RAW && rerenderSiDeblocage()) {
           const nf = document.querySelector(`form.form[data-type="${CSS.escape(form)}"] .form-msg`);
@@ -5058,6 +5105,7 @@ window.UTMB_SHEET_I18N_CP = {
           else if (res.forms[k] === true && !ff[k]) ff[k] = { j: q[k], r: k === 'presence' ? { presence: 'Oui' } : {} };
         });
         localStorage.setItem(FORMS_KEY, JSON.stringify(ff));
+        majTamponsSections();
         if (res.dossard && res.dossard.num) {
           const d = { num: res.dossard.num, nom: res.dossard.nom || (dos && dos.nom) || '', j: ff.presence && ff.presence.j };
           localStorage.setItem(DOSSARD_KEY, JSON.stringify(d)); showDossard(d);
@@ -5514,10 +5562,10 @@ window.UTMB_SHEET_I18N_CP = {
 ~~~~javascript
 /* BROCÉLIANDE — service worker (appli installable + secours hors ligne)
    Stratégie « réseau d'abord » : les mises à jour du site sont toujours prises en compte. */
-const CACHE = 'utmb-broceliande-v3.27.0';
+const CACHE = 'utmb-broceliande-v3.28.0';
 const BASE = [
-  './', 'index.html', 'style.css?v=3.27.0', 'app.js?v=3.27.0', 'i18n.js?v=3.27.0',
-  'config.js?v=3.27.0', 'cover.js?v=3.27.0', 'prologue.js?v=3.27.0', 'manifest.webmanifest',
+  './', 'index.html', 'style.css?v=3.28.0', 'app.js?v=3.28.0', 'i18n.js?v=3.28.0',
+  'config.js?v=3.28.0', 'cover.js?v=3.28.0', 'prologue.js?v=3.28.0', 'manifest.webmanifest',
   'icons/icon-192.png', 'assets/cover/cover-main-v333.png', 'assets/cover/Accueil_Mobile_Reference_V2.0.jpg',
   'assets/book/page-vierge.webp', 'assets/book/page-vierge-gauche.webp', 'assets/book/parchment-full-v370.webp',
   'assets/map/carte-broceliande.webp'
@@ -5547,6 +5595,7 @@ self.addEventListener('fetch', e => {
    V3.17.0 : le défilement n'écourte plus l'apparition (Merlin reste à sa place à l'écran
    et repart à la fin de son animation) ; il ne part plus vite que si l'invité commence à écrire.
    Bulle sur une seule ligne, émoji compris ; sinon, l'émoji reste collé au dernier mot.
+   V3.28.0 : événement « hebergement » (confirmation après envoi du formulaire Hébergement).
    Module chargé À LA DEMANDE uniquement (jamais au démarrage de la page) par app.js.
    1 seule image (coach.webp) + animations Web Animations API (transform / opacity).
    7 animations : coucou, jumelles, montre, ravito (aléatoires) + dossard, deblocage, matos (événements). */
@@ -5567,6 +5616,7 @@ self.addEventListener('fetch', e => {
           dossard: ['Bienvenue dans la course ! 🏅', 'Bienvenue dans la course ! Dossard n° {n} 🏅'],
           deblocage: ['Nouveau passage débloqué ! 🔓', 'Nouveau passage débloqué : {t} ! 🔓'],
           matos: ['N\'oublie pas de vérifier ton matos ! 🎒'],
+          hebergement: ['Base vie validée, c\'est noté ! 🛏️', 'Ton couchage est enregistré ! 🛏️', 'Bien reçu pour la base vie ! ⛺'],
           embeter: ['Quoi encore ?! 😤', 'J\'ai pas l\'impression que tu sois prêt… 🤨', 'Tu crois que ton dossard va courir tout seul ? 🏃', 'Hé ! Je suis en pleine sieste de récup ! 😴'],
           voir: 'Voir', masquer: 'Masquer Coach' },
     it: { coucou: ['Ciao! 👋', 'Ciao a tutti! 👋', 'Ancora qui? Anch\'io! 😄'],
@@ -5576,6 +5626,7 @@ self.addEventListener('fetch', e => {
           dossard: ['Benvenuti in gara! 🏅', 'Benvenuti in gara! Pettorale n. {n} 🏅'],
           deblocage: ['Nuovo passaggio sbloccato! 🔓', 'Nuovo passaggio sbloccato: {t}! 🔓'],
           matos: ['Non dimenticare di controllare l\'attrezzatura! 🎒'],
+          hebergement: ['Base vita confermata, preso nota! 🛏️', 'Il tuo alloggio è registrato! 🛏️', 'Ricevuto per la base vita! ⛺'],
           embeter: ['Che c\'è ancora?! 😤', 'Non mi sembri molto pronto… 🤨', 'Pensi che il pettorale corra da solo? 🏃', 'Ehi! Sono in pieno pisolino di recupero! 😴'],
           voir: 'Vedi', masquer: 'Nascondi Coach' },
     es: { coucou: ['¡Hola! 👋', '¡Hola a todos! 👋', '¿Siguen ahí? ¡Yo también! 😄'],
@@ -5585,6 +5636,7 @@ self.addEventListener('fetch', e => {
           dossard: ['¡Bienvenidos a la carrera! 🏅', '¡Bienvenidos a la carrera! Dorsal n.º {n} 🏅'],
           deblocage: ['¡Nuevo punto desbloqueado! 🔓', '¡Nuevo punto desbloqueado: {t}! 🔓'],
           matos: ['¡No olvides revisar tu equipo! 🎒'],
+          hebergement: ['¡Base de vida confirmada, anotado! 🛏️', '¡Tu alojamiento quedó registrado! 🛏️', '¡Recibido para la base de vida! ⛺'],
           embeter: ['¡¿Qué pasa ahora?! 😤', 'No te veo muy listo… 🤨', '¿Crees que el dorsal va a correr solo? 🏃', '¡Oye! ¡Estoy en plena siesta de recuperación! 😴'],
           voir: 'Ver', masquer: 'Ocultar Coach' }
   };
@@ -5599,6 +5651,8 @@ self.addEventListener('fetch', e => {
     dossard:   { cote: 'bas',    duree: 4600 },
     deblocage: { cote: 'any',    duree: 4600 },
     matos:     { cote: 'bas',    duree: 4200 },
+    /* V3.28.0 — confirmation après envoi du formulaire Hébergement */
+    hebergement: { cote: 'bas',  duree: 4400 },
     /* V3.18.0 — « Embêter le coach » (bouton du pied de page) : un message par animation */
     agace:     { cote: 'any',    duree: 3400 },
     impatient: { cote: 'gauche', duree: 3600 },
@@ -5846,6 +5900,12 @@ self.addEventListener('fetch', e => {
         return img.animate([
           { transform: 'scaleX(1)' }, { transform: 'scaleX(-1)', offset: .15 }, { transform: 'scaleX(-1) rotate(4deg)', offset: .45 },
           { transform: 'scaleX(-1) rotate(-2deg)', offset: .8 }, { transform: 'scaleX(1)' }], { duration: 2300, easing: 'ease-in-out' });
+      case 'hebergement': // hoche la tête, satisfait, puis petit saut
+        return img.animate([
+          { transform: 'translateY(0) rotate(0)' }, { transform: 'translateY(0) rotate(-5deg)', offset: .15 },
+          { transform: 'translateY(0) rotate(4deg)', offset: .3 }, { transform: 'translateY(0) rotate(-3deg)', offset: .45 },
+          { transform: 'translateY(0) rotate(0) scale(1.05,.94)', offset: .6 }, { transform: 'translateY(-26px) scale(.97,1.04)', offset: .78 },
+          { transform: 'translateY(0) scale(1,1)' }], { duration: 1600, easing: 'ease-in-out' });
       case 'matos':    // fouille son sac : petites secousses
         return img.animate([R(0), R(3), R(-3), R(3), R(-3), R(0)].map(t => ({ transform: t })), { duration: 1400, easing: 'ease-in-out', delay: 300 });
     }
@@ -5966,6 +6026,7 @@ self.addEventListener('fetch', e => {
       let txt = L[0];
       if (type === 'dossard' && info && info.n) txt = L[1].replace('{n}', String(info.n).padStart(3, '0'));
       if (type === 'deblocage' && info && info.t) txt = L[1].replace('{t}', info.t);
+      if (type === 'hebergement') txt = pick(L);
       const opts = { prioritaire: true };
       if (type === 'deblocage' && info && info.id && ctx.goTo) opts.go = () => ctx.goTo(info.id);
       if (type === 'deblocage') opts.libre = true;

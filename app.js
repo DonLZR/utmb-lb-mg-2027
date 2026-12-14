@@ -457,7 +457,7 @@
       }
       el.classList.remove('fit-mesure');
     }));
-    ajusterDossard();
+    ajusterDossard(); ajusterTampons();
   }
   /* Mots composés (« Dites-nous », « week-end »…) : jamais coupés au trait d'union.
      Ponctuation française : « Oui », « : », « ! »… ne se retrouvent jamais seuls en début de ligne. */
@@ -633,6 +633,29 @@
       `<span class="sd-nom" aria-hidden="true">${esc(d.nom || 'UTMB')}</span>`;
     head.appendChild(el); sec.classList.add('has-dossard');
     ajusterDossard();
+  }
+  /* V3.28.0 — mention « Réponse enregistrée » posée en biais en haut à droite de la section Hébergement
+     dès qu'une réponse est mémorisée sur l'appareil (formulaire « hebergement »). */
+  function majTamponsSections() {
+    document.querySelectorAll('.stage-tampon').forEach(x => x.remove());
+    document.querySelectorAll('.stage.has-tampon').forEach(s => s.classList.remove('has-tampon'));
+    if (!DATA || !formsFaits().hebergement) return;
+    const e = DATA.etapes.find(x => norm(x.type) === 'hebergement'); if (!e) return;
+    const sec = document.getElementById(e.id); if (!sec || sec.classList.contains('locked')) return;
+    const head = sec.querySelector('.stage-head'); if (!head) return;
+    const el = document.createElement('div');
+    el.className = 'stage-tampon'; el.setAttribute('role', 'note');
+    el.innerHTML = `<span class="st-txt">${esc(t('tampon_heb'))}</span>`;
+    head.appendChild(el); sec.classList.add('has-tampon');
+    ajusterTampons();
+  }
+  /* Toujours sur une ligne : taille réduite juste ce qu'il faut si la mention déborde. */
+  function ajusterTampons() {
+    document.querySelectorAll('.stage-tampon .st-txt').forEach(el => {
+      el.style.fontSize = '';
+      let taille = parseFloat(getComputedStyle(el).fontSize) || 11, n = 0;
+      while (el.scrollWidth > el.clientWidth + .5 && taille > 7 && n++ < 30) { taille -= .25; el.style.fontSize = taille + 'px'; }
+    });
   }
   /* V3.22.0 — « BROCÉLIANDE » toujours sur une seule ligne dans le bandeau du dossard :
      si le mot déborde (police, écran, zoom), sa taille est réduite juste ce qu'il faut. */
@@ -963,6 +986,7 @@
     }).join('');
     initForms();
     majDossardSection();
+    majTamponsSections();
   }
 
   function hasGalerie() { return photos('galerie').length > 0; }
@@ -1023,9 +1047,10 @@
         } else {
           if (form === 'presence') { localStorage.removeItem(DOSSARD_KEY); hideDossard(); }   // réponse « Non » : pas de dossard
           texte = form === 'hebergement' ? t('ok') + ' ' + t('ok_matos') : t('ok');
-          if (form === 'hebergement') coachEvent('matos');
+          if (form === 'hebergement') coachEvent('hebergement');          // V3.28.0 — confirmation par Merlin
         }
-        msg.textContent = texte; msg.classList.add('ok');
+          msg.textContent = texte; msg.classList.add('ok');
+          majTamponsSections();
         /* Une section dépend de ce formulaire ? On la débloque tout de suite */
         if (RAW && rerenderSiDeblocage()) {
           const nf = document.querySelector(`form.form[data-type="${CSS.escape(form)}"] .form-msg`);
@@ -1140,6 +1165,7 @@
           else if (res.forms[k] === true && !ff[k]) ff[k] = { j: q[k], r: k === 'presence' ? { presence: 'Oui' } : {} };
         });
         localStorage.setItem(FORMS_KEY, JSON.stringify(ff));
+        majTamponsSections();
         if (res.dossard && res.dossard.num) {
           const d = { num: res.dossard.num, nom: res.dossard.nom || (dos && dos.nom) || '', j: ff.presence && ff.presence.j };
           localStorage.setItem(DOSSARD_KEY, JSON.stringify(d)); showDossard(d);
