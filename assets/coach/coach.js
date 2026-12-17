@@ -3,6 +3,7 @@
    et repart à la fin de son animation) ; il ne part plus vite que si l'invité commence à écrire.
    Bulle sur une seule ligne, émoji compris ; sinon, l'émoji reste collé au dernier mot.
    V3.28.0 : événement « hebergement » (confirmation après envoi du formulaire Hébergement).
+   V3.30.0 : « Embêter le coach » — 4 répliques par animation (16 au total), tirées au sort.
    Module chargé À LA DEMANDE uniquement (jamais au démarrage de la page) par app.js.
    1 seule image (coach.webp) + animations Web Animations API (transform / opacity).
    7 animations : coucou, jumelles, montre, ravito (aléatoires) + dossard, deblocage, matos (événements). */
@@ -24,7 +25,13 @@
           deblocage: ['Nouveau passage débloqué ! 🔓', 'Nouveau passage débloqué : {t} ! 🔓'],
           matos: ['N\'oublie pas de vérifier ton matos ! 🎒'],
           hebergement: ['Base vie validée, c\'est noté ! 🛏️', 'Ton couchage est enregistré ! 🛏️', 'Bien reçu pour la base vie ! ⛺'],
-          embeter: ['Quoi encore ?! 😤', 'J\'ai pas l\'impression que tu sois prêt… 🤨', 'Tu crois que ton dossard va courir tout seul ? 🏃', 'Hé ! Je suis en pleine sieste de récup ! 😴'],
+          /* V3.30.0 — une liste de répliques par animation (agacé, trépigne, sursaut, boude) */
+          embeter: [
+            ['Quoi encore ?! 😤', 'Encore toi ? Va plutôt t\'étirer ! 🙄', 'Tu cliques plus vite que tu ne cours ! 😏', 'Insiste encore et je te change en crapaud ! 🐸'],
+            ['J\'ai pas l\'impression que tu sois prêt… 🤨', 'Tes mollets ne vont pas s\'entraîner seuls ! 🦵', 'Moins de clics, plus de fractionné ! ⏱️', 'Allez, 10 bornes et on en reparle ! 👟'],
+            ['Tu crois que ton dossard va courir tout seul ? 🏃', 'Aaah ! J\'ai failli lâcher ma baguette ! 🪄', 'Tu m\'as fait rater mon sortilège ! ✨', 'Doucement, j\'ai des genoux de 1 500 ans ! 🧓'],
+            ['Hé ! Je suis en pleine sieste de récup ! 😴', 'Pfff… je retourne coacher Arthur. 👑', 'Va donc chercher Excalibur, ça t\'occupera ! 🗡️', 'Je boude jusqu\'au prochain ravito. 🥨']
+          ],
           voir: 'Voir', masquer: 'Masquer Coach' },
     it: { coucou: ['Ciao! 👋', 'Ciao a tutti! 👋', 'Ancora qui? Anch\'io! 😄'],
           jumelles: ['Vi tengo d\'occhio 👀', 'Marie e Lorenzo vi tengono d\'occhio 👀', 'Cerco il prossimo ristoro… 🔭'],
@@ -34,7 +41,12 @@
           deblocage: ['Nuovo passaggio sbloccato! 🔓', 'Nuovo passaggio sbloccato: {t}! 🔓'],
           matos: ['Non dimenticare di controllare l\'attrezzatura! 🎒'],
           hebergement: ['Base vita confermata, preso nota! 🛏️', 'Il tuo alloggio è registrato! 🛏️', 'Ricevuto per la base vita! ⛺'],
-          embeter: ['Che c\'è ancora?! 😤', 'Non mi sembri molto pronto… 🤨', 'Pensi che il pettorale corra da solo? 🏃', 'Ehi! Sono in pieno pisolino di recupero! 😴'],
+          embeter: [
+            ['Che c\'è ancora?! 😤', 'Ancora tu? Vai piuttosto a fare stretching! 🙄', 'Clicchi più veloce di quanto corri! 😏', 'Insisti ancora e ti trasformo in rospo! 🐸'],
+            ['Non mi sembri molto pronto… 🤨', 'I polpacci non si allenano da soli! 🦵', 'Meno clic, più ripetute! ⏱️', 'Dai, 10 km e poi ne riparliamo! 👟'],
+            ['Pensi che il pettorale corra da solo? 🏃', 'Aaah! Per poco non perdevo la bacchetta! 🪄', 'Mi hai fatto sbagliare l\'incantesimo! ✨', 'Piano, ho le ginocchia di 1500 anni! 🧓'],
+            ['Ehi! Sono in pieno pisolino di recupero! 😴', 'Uffa… torno ad allenare Artù. 👑', 'Vai a cercare Excalibur, così ti tieni occupato! 🗡️', 'Tengo il broncio fino al prossimo ristoro. 🥨']
+          ],
           voir: 'Vedi', masquer: 'Nascondi Coach' },
     es: { coucou: ['¡Hola! 👋', '¡Hola a todos! 👋', '¿Siguen ahí? ¡Yo también! 😄'],
           jumelles: ['Los tengo vigilados 👀', 'Marie y Lorenzo los están vigilando 👀', 'Busco el próximo avituallamiento… 🔭'],
@@ -44,7 +56,12 @@
           deblocage: ['¡Nuevo punto desbloqueado! 🔓', '¡Nuevo punto desbloqueado: {t}! 🔓'],
           matos: ['¡No olvides revisar tu equipo! 🎒'],
           hebergement: ['¡Base de vida confirmada, anotado! 🛏️', '¡Tu alojamiento quedó registrado! 🛏️', '¡Recibido para la base de vida! ⛺'],
-          embeter: ['¡¿Qué pasa ahora?! 😤', 'No te veo muy listo… 🤨', '¿Crees que el dorsal va a correr solo? 🏃', '¡Oye! ¡Estoy en plena siesta de recuperación! 😴'],
+          embeter: [
+            ['¡¿Qué pasa ahora?! 😤', '¿Otra vez tú? ¡Anda a elongar! 🙄', '¡Haces clic más rápido de lo que corres! 😏', '¡Insiste y te convierto en sapo! 🐸'],
+            ['No te veo muy listo… 🤨', '¡Las pantorrillas no se entrenan solas! 🦵', '¡Menos clics, más series! ⏱️', '¡Ya, 10 km y después hablamos! 👟'],
+            ['¿Crees que el dorsal va a correr solo? 🏃', '¡Aaah! ¡Casi se me cae la varita! 🪄', '¡Me hiciste fallar el hechizo! ✨', '¡Despacio, tengo rodillas de 1500 años! 🧓'],
+            ['¡Oye! ¡Estoy en plena siesta de recuperación! 😴', 'Uf… vuelvo a entrenar a Arturo. 👑', '¡Anda a buscar Excalibur, así te entretienes! 🗡️', 'Me enojo hasta el próximo avituallamiento. 🥨']
+          ],
           voir: 'Ver', masquer: 'Ocultar Coach' }
   };
 
@@ -67,7 +84,7 @@
     boude:     { cote: 'any',    duree: 3900 }
   };
   const EMBETER = ['agace', 'impatient', 'sursaut', 'boude'];          // même ordre que TXT.*.embeter
-  let dernierEmbet = -1;
+  let dernierEmbet = -1, derniereRepl = '';
   const ALEATOIRES = ['coucou', 'jumelles', 'montre', 'ravito'];
 
   let ctx = null, stage = null, anchor = null, busy = false, current = null, timer = null, lastKind = '';
@@ -445,7 +462,11 @@
     embeter() {
       let i; do { i = Math.floor(Math.random() * EMBETER.length); } while (i === dernierEmbet && EMBETER.length > 1);
       dernierEmbet = i;
-      return jouer(EMBETER[i], T().embeter[i], { force: true, prioritaire: true, libre: true });
+      /* V3.30.0 — réplique tirée au sort parmi celles de l'animation (jamais deux fois la même d'affilée) */
+      const R = [].concat(T().embeter[i]); let txt;
+      do { txt = pick(R); } while (txt === derniereRepl && R.length > 1);
+      derniereRepl = txt;
+      return jouer(EMBETER[i], txt, { force: true, prioritaire: true, libre: true });
     },
     masquer() { if (current) partir(true); clearTimeout(timer); }
   };

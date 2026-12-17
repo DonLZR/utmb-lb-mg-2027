@@ -1,4 +1,4 @@
-# BROCÉLIANDE — code complet (V3.29.0)
+# BROCÉLIANDE — code complet (V3.30.0)
 
 > À réinjecter en début de conversation avant chaque nouvelle demande.
 > Contient l'intégralité du code des fichiers suivis. `cles.js` est volontairement **exclu** (clés privées, jamais partagé).
@@ -132,6 +132,11 @@
 
 - Formulaires (Départ, Hébergement, formulaire:x) : mention « ✓ Vous avez déjà répondu depuis cet appareil. » / « ✓ Avete già risposto da questo dispositivo. » / « ✓ Ya respondieron desde este dispositivo. » sous le bouton d’envoi, affichée si formsFaits()[type] existe (app.js > majTamponsSections, i18n deja_repondu, style.css .form-deja). Mise à jour au rendu, après envoi et après vérification auprès du Sheet.
 
+## 4 sedecies. V3.30.0
+
+- « Embêter le coach » (coach.js uniquement) : 4 répliques par animation (agacé, trépigne, sursaut, boude) soit 16 au total, FR/IT/ES. Animation tirée au sort (jamais deux fois la même d'affilée), puis réplique tirée au sort parmi les 4 de cette animation (jamais la même réplique deux fois de suite). Les 4 répliques d'origine sont conservées.
+- Mémoire de l'appareil (localStorage : utmb_forms, utmb_dossard, utmb_prologue_vu, utmb_visites, utmb_lang…) : jamais effacée par une publication. Elle n'est perdue que si l'adresse du site change (autre domaine / autre nom de dépôt GitHub) ou si une clé est renommée dans le code.
+
 ## 5. Points ouverts
 - Onglet Corrections_traduction : vérifier qu’aucune ligne ne remplace « Alloggi » / « Stazione di rifornimento » par une autre forme (les corrections s’appliquent après le dictionnaire).
 
@@ -169,7 +174,7 @@
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://script.googleusercontent.com">
   <link rel="dns-prefetch" href="https://unpkg.com">
-  <link rel="stylesheet" href="style.css?v=3.29.0">
+  <link rel="stylesheet" href="style.css?v=3.30.0">
 
   <!-- V3.11.0 — couverture responsive, Studio et entrée cinématique -->
   <style id="cover-v350">
@@ -711,12 +716,12 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="cles.js?v=3.29.0"></script>
-  <script src="config.js?v=3.29.0"></script>
-  <script src="i18n.js?v=3.29.0"></script>
-  <script src="prologue.js?v=3.29.0"></script>
-  <script src="cover.js?v=3.29.0"></script>
-  <script src="app.js?v=3.29.0"></script>
+  <script src="cles.js?v=3.30.0"></script>
+  <script src="config.js?v=3.30.0"></script>
+  <script src="i18n.js?v=3.30.0"></script>
+  <script src="prologue.js?v=3.30.0"></script>
+  <script src="cover.js?v=3.30.0"></script>
+  <script src="app.js?v=3.30.0"></script>
 </body>
 </html>
 ~~~~
@@ -2802,7 +2807,7 @@ body.book-closed #navLinks,body.book-opening #navLinks,body.prologue-ouvert #nav
    V3.14.0 : accueil, inscription et chrono sont pilotés par coverAnchors.
    ========================================================= */
 window.UTMB_CONFIG = {
-  version: "3.29.0",
+  version: "3.30.0",
 
   /* Secours local haute qualité : conservé pour compatibilité avec l’ancien hero masqué. */
   heroFallback: "assets/images/hero-couple-original.jpg",
@@ -5578,10 +5583,10 @@ window.UTMB_SHEET_I18N_CP = {
 ~~~~javascript
 /* BROCÉLIANDE — service worker (appli installable + secours hors ligne)
    Stratégie « réseau d'abord » : les mises à jour du site sont toujours prises en compte. */
-const CACHE = 'utmb-broceliande-v3.29.0';
+const CACHE = 'utmb-broceliande-v3.30.0';
 const BASE = [
-  './', 'index.html', 'style.css?v=3.29.0', 'app.js?v=3.29.0', 'i18n.js?v=3.29.0',
-  'config.js?v=3.29.0', 'cover.js?v=3.29.0', 'prologue.js?v=3.29.0', 'manifest.webmanifest',
+  './', 'index.html', 'style.css?v=3.30.0', 'app.js?v=3.30.0', 'i18n.js?v=3.30.0',
+  'config.js?v=3.30.0', 'cover.js?v=3.30.0', 'prologue.js?v=3.30.0', 'manifest.webmanifest',
   'icons/icon-192.png', 'assets/cover/cover-main-v333.png', 'assets/cover/Accueil_Mobile_Reference_V2.0.jpg',
   'assets/book/page-vierge.webp', 'assets/book/page-vierge-gauche.webp', 'assets/book/parchment-full-v370.webp',
   'assets/map/carte-broceliande.webp'
@@ -5612,6 +5617,7 @@ self.addEventListener('fetch', e => {
    et repart à la fin de son animation) ; il ne part plus vite que si l'invité commence à écrire.
    Bulle sur une seule ligne, émoji compris ; sinon, l'émoji reste collé au dernier mot.
    V3.28.0 : événement « hebergement » (confirmation après envoi du formulaire Hébergement).
+   V3.30.0 : « Embêter le coach » — 4 répliques par animation (16 au total), tirées au sort.
    Module chargé À LA DEMANDE uniquement (jamais au démarrage de la page) par app.js.
    1 seule image (coach.webp) + animations Web Animations API (transform / opacity).
    7 animations : coucou, jumelles, montre, ravito (aléatoires) + dossard, deblocage, matos (événements). */
@@ -5633,7 +5639,13 @@ self.addEventListener('fetch', e => {
           deblocage: ['Nouveau passage débloqué ! 🔓', 'Nouveau passage débloqué : {t} ! 🔓'],
           matos: ['N\'oublie pas de vérifier ton matos ! 🎒'],
           hebergement: ['Base vie validée, c\'est noté ! 🛏️', 'Ton couchage est enregistré ! 🛏️', 'Bien reçu pour la base vie ! ⛺'],
-          embeter: ['Quoi encore ?! 😤', 'J\'ai pas l\'impression que tu sois prêt… 🤨', 'Tu crois que ton dossard va courir tout seul ? 🏃', 'Hé ! Je suis en pleine sieste de récup ! 😴'],
+          /* V3.30.0 — une liste de répliques par animation (agacé, trépigne, sursaut, boude) */
+          embeter: [
+            ['Quoi encore ?! 😤', 'Encore toi ? Va plutôt t\'étirer ! 🙄', 'Tu cliques plus vite que tu ne cours ! 😏', 'Insiste encore et je te change en crapaud ! 🐸'],
+            ['J\'ai pas l\'impression que tu sois prêt… 🤨', 'Tes mollets ne vont pas s\'entraîner seuls ! 🦵', 'Moins de clics, plus de fractionné ! ⏱️', 'Allez, 10 bornes et on en reparle ! 👟'],
+            ['Tu crois que ton dossard va courir tout seul ? 🏃', 'Aaah ! J\'ai failli lâcher ma baguette ! 🪄', 'Tu m\'as fait rater mon sortilège ! ✨', 'Doucement, j\'ai des genoux de 1 500 ans ! 🧓'],
+            ['Hé ! Je suis en pleine sieste de récup ! 😴', 'Pfff… je retourne coacher Arthur. 👑', 'Va donc chercher Excalibur, ça t\'occupera ! 🗡️', 'Je boude jusqu\'au prochain ravito. 🥨']
+          ],
           voir: 'Voir', masquer: 'Masquer Coach' },
     it: { coucou: ['Ciao! 👋', 'Ciao a tutti! 👋', 'Ancora qui? Anch\'io! 😄'],
           jumelles: ['Vi tengo d\'occhio 👀', 'Marie e Lorenzo vi tengono d\'occhio 👀', 'Cerco il prossimo ristoro… 🔭'],
@@ -5643,7 +5655,12 @@ self.addEventListener('fetch', e => {
           deblocage: ['Nuovo passaggio sbloccato! 🔓', 'Nuovo passaggio sbloccato: {t}! 🔓'],
           matos: ['Non dimenticare di controllare l\'attrezzatura! 🎒'],
           hebergement: ['Base vita confermata, preso nota! 🛏️', 'Il tuo alloggio è registrato! 🛏️', 'Ricevuto per la base vita! ⛺'],
-          embeter: ['Che c\'è ancora?! 😤', 'Non mi sembri molto pronto… 🤨', 'Pensi che il pettorale corra da solo? 🏃', 'Ehi! Sono in pieno pisolino di recupero! 😴'],
+          embeter: [
+            ['Che c\'è ancora?! 😤', 'Ancora tu? Vai piuttosto a fare stretching! 🙄', 'Clicchi più veloce di quanto corri! 😏', 'Insisti ancora e ti trasformo in rospo! 🐸'],
+            ['Non mi sembri molto pronto… 🤨', 'I polpacci non si allenano da soli! 🦵', 'Meno clic, più ripetute! ⏱️', 'Dai, 10 km e poi ne riparliamo! 👟'],
+            ['Pensi che il pettorale corra da solo? 🏃', 'Aaah! Per poco non perdevo la bacchetta! 🪄', 'Mi hai fatto sbagliare l\'incantesimo! ✨', 'Piano, ho le ginocchia di 1500 anni! 🧓'],
+            ['Ehi! Sono in pieno pisolino di recupero! 😴', 'Uffa… torno ad allenare Artù. 👑', 'Vai a cercare Excalibur, così ti tieni occupato! 🗡️', 'Tengo il broncio fino al prossimo ristoro. 🥨']
+          ],
           voir: 'Vedi', masquer: 'Nascondi Coach' },
     es: { coucou: ['¡Hola! 👋', '¡Hola a todos! 👋', '¿Siguen ahí? ¡Yo también! 😄'],
           jumelles: ['Los tengo vigilados 👀', 'Marie y Lorenzo los están vigilando 👀', 'Busco el próximo avituallamiento… 🔭'],
@@ -5653,7 +5670,12 @@ self.addEventListener('fetch', e => {
           deblocage: ['¡Nuevo punto desbloqueado! 🔓', '¡Nuevo punto desbloqueado: {t}! 🔓'],
           matos: ['¡No olvides revisar tu equipo! 🎒'],
           hebergement: ['¡Base de vida confirmada, anotado! 🛏️', '¡Tu alojamiento quedó registrado! 🛏️', '¡Recibido para la base de vida! ⛺'],
-          embeter: ['¡¿Qué pasa ahora?! 😤', 'No te veo muy listo… 🤨', '¿Crees que el dorsal va a correr solo? 🏃', '¡Oye! ¡Estoy en plena siesta de recuperación! 😴'],
+          embeter: [
+            ['¡¿Qué pasa ahora?! 😤', '¿Otra vez tú? ¡Anda a elongar! 🙄', '¡Haces clic más rápido de lo que corres! 😏', '¡Insiste y te convierto en sapo! 🐸'],
+            ['No te veo muy listo… 🤨', '¡Las pantorrillas no se entrenan solas! 🦵', '¡Menos clics, más series! ⏱️', '¡Ya, 10 km y después hablamos! 👟'],
+            ['¿Crees que el dorsal va a correr solo? 🏃', '¡Aaah! ¡Casi se me cae la varita! 🪄', '¡Me hiciste fallar el hechizo! ✨', '¡Despacio, tengo rodillas de 1500 años! 🧓'],
+            ['¡Oye! ¡Estoy en plena siesta de recuperación! 😴', 'Uf… vuelvo a entrenar a Arturo. 👑', '¡Anda a buscar Excalibur, así te entretienes! 🗡️', 'Me enojo hasta el próximo avituallamiento. 🥨']
+          ],
           voir: 'Ver', masquer: 'Ocultar Coach' }
   };
 
@@ -5676,7 +5698,7 @@ self.addEventListener('fetch', e => {
     boude:     { cote: 'any',    duree: 3900 }
   };
   const EMBETER = ['agace', 'impatient', 'sursaut', 'boude'];          // même ordre que TXT.*.embeter
-  let dernierEmbet = -1;
+  let dernierEmbet = -1, derniereRepl = '';
   const ALEATOIRES = ['coucou', 'jumelles', 'montre', 'ravito'];
 
   let ctx = null, stage = null, anchor = null, busy = false, current = null, timer = null, lastKind = '';
@@ -6054,7 +6076,11 @@ self.addEventListener('fetch', e => {
     embeter() {
       let i; do { i = Math.floor(Math.random() * EMBETER.length); } while (i === dernierEmbet && EMBETER.length > 1);
       dernierEmbet = i;
-      return jouer(EMBETER[i], T().embeter[i], { force: true, prioritaire: true, libre: true });
+      /* V3.30.0 — réplique tirée au sort parmi celles de l'animation (jamais deux fois la même d'affilée) */
+      const R = [].concat(T().embeter[i]); let txt;
+      do { txt = pick(R); } while (txt === derniereRepl && R.length > 1);
+      derniereRepl = txt;
+      return jouer(EMBETER[i], txt, { force: true, prioritaire: true, libre: true });
     },
     masquer() { if (current) partir(true); clearTimeout(timer); }
   };
